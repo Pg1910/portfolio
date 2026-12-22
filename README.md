@@ -1,6 +1,8 @@
 # Piyush Gupta — Portfolio
 
-A static, responsive portfolio for Piyush Gupta, a machine learning engineer. It highlights Akshaa, selected projects, experience, skills, research references, and contact links.
+A static, responsive portfolio for Piyush Gupta, a machine learning engineer. It highlights Akshaa, selected projects, experience, skills, research references, and contact links. Each project has a small demo that runs in the browser.
+
+Live at <https://guptapiyush.is-a.dev>, served by GitHub Pages from the `main` branch. `CNAME` holds the custom domain, so keep that file.
 
 ## Run locally
 
@@ -17,6 +19,8 @@ Then visit `http://localhost:8000`. No build step is required.
 - `index.html` — page content and links.
 - `assets/css/` and `assets/js/` — styles and interactions.
 - `assets/images/` — images used on the current site.
+- `assets/fonts/` — the Handjet heading font and its licence.
+- `favicon.svg` — the tab icon for current browsers. `favicon.ico` is the fallback.
 - `assets/legacy/` — older images and project covers kept for reference, not used by the current page.
 - `PiyushGupta.pdf` and `favicon.ico` remain at the root to preserve their existing URLs.
 - `vercel.json` — deploys the root directory as a static site without an install or build step.
@@ -27,10 +31,24 @@ The legacy images and covers have moved, so any external links to their old root
 
 - Edit `index.html` for project descriptions, experience, skills, links, and contact information.
 - The résumé buttons link to the shared Google Drive résumé. Update both links in `index.html` when the résumé location changes; check its sharing permissions before publishing.
-- Edit `assets/css/styles.css` for the responsive layout and light/dark theme colors. The theme toggle saves the visitor's preference in browser storage when available.
-- The hero portrait (`assets/images/portrait-pixel.webp`) is cropped to remove the color key. Its numbered tiles assemble into the image on page load; `assets/js/script.js` skips the 1.65-second canvas animation when reduced motion is requested.
-- The Akshaa section includes three detection examples (`assets/images/akshaa-detection-01.webp` through `akshaa-detection-03.webp`). The photography gallery uses `photography-01.webp` through `photography-04.webp`, `hackathon-01.webp`, `hackathon-02.webp`, `hackathon-04.webp`, and `swaraksha-event.webp` in `assets/images/`. To update them, replace the images or edit their paths, alt text, and captions in `index.html`. The event badge QR code is obscured.
+- Edit `assets/css/styles.css` for the responsive layout. The four colour themes at the top of that file are matplotlib colormaps, and `gray_r` is the light one. The visitor's choice is saved in browser storage when available.
+- Headings use a trimmed copy of Handjet. The original draws every dot with 192 points, which froze slower phones for about a second. This copy draws the same letters with 4 points per dot, and covers English and Western European characters. To go back to the full font, delete the first `@font-face` rule in `assets/css/styles.css` and add `family=Handjet:wght@100..900` to the Google Fonts link in `index.html`.
+- Animations follow the device's reduced-motion setting. The `animate` switch in the header overrides it. On Windows, that setting is Settings > Accessibility > Visual effects > Animation effects.
+- The Akshaa boxes are drawn live over `akshaa-gates.webp` and `akshaa-b52s.webp`. Those are `akshaa-detection-03.webp` and `akshaa-detection-02.webp` with their labels painted out, and the coordinates and scores in `assets/js/detect.js` were read from the originals. A clean, unlabelled export would be a better background if you have one. The photography gallery uses `photography-01.webp` through `photography-04.webp`, `hackathon-01.webp`, `hackathon-02.webp`, `hackathon-04.webp`, and `swaraksha-event.webp` in `assets/images/`. To update them, replace the images or edit their paths, alt text, and captions in `index.html`. The event badge QR code is obscured.
 - The Discord entry shows a username rather than a profile link; add a profile URL if you have one.
+
+## Demos
+
+| Section | Script | What runs |
+| --- | --- | --- |
+| Portrait | `portrait.js`, `portrait-data.js` | A 3 × 3 convolution over a 56 × 73 pixel portrait |
+| Akshaa | `detect.js` | A confidence threshold over saved model output |
+| Clinical RAG | `retrieve.js` | BM25 over eight made-up notes, with the project's default settings |
+| GlaucFusion | `quality.js` | The Laplacian-variance blur check, threshold 15, on a retina drawn by code |
+| Terahertz | `unet.js` | Dilated convolution on a 16 × 16 grid of made-up values |
+| Photos | `photos.js` | Resolution slider and full-size viewer |
+
+`core.js` holds the colormaps and the shared slider. `page.js` handles headings, the header, and the contact button.
 
 ## Deploy on Vercel
 
