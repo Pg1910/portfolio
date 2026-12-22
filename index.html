@@ -1,147 +1,373 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-map="plasma">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#171915">
-    <meta name="description" content="The portfolio of Piyush Gupta, a machine learning engineer working with imagery, medical data, and computer vision.">
-    <meta property="og:title" content="Piyush Gupta — Machine Learning Engineer">
-    <meta property="og:description" content="Projects, experience, and research by Piyush Gupta.">
-    <meta property="og:type" content="website">
     <title>Piyush Gupta — Machine Learning Engineer</title>
-    <link rel="icon" href="favicon.ico">
+    <meta name="description" content="Piyush Gupta is a machine learning engineer in Delhi, India, working with aerial imagery, medical images and retrieval. Every project here has a part you can run.">
+    <link rel="canonical" href="https://guptapiyush.is-a.dev/">
+    <meta name="theme-color" content="#0d0887">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://guptapiyush.is-a.dev/">
+    <meta property="og:title" content="Piyush Gupta — Machine Learning Engineer">
+    <meta property="og:description" content="Aerial imagery, medical images and retrieval. Every project here has a part you can run.">
+    <meta property="og:image" content="https://guptapiyush.is-a.dev/assets/images/share-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A pixel portrait of Piyush Gupta, part of it turned into a glowing edge map.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="favicon.ico" sizes="any">
+    <script>
+        // Runs before the first paint so the page never flashes the wrong colours.
+        // Animations follow the device's setting until the visitor picks one here.
+        (function (root) {
+            var map = '', animate = '';
+            try {
+                map = localStorage.getItem('map') || (localStorage.getItem('theme') === 'light' ? 'gray_r' : '');
+                animate = localStorage.getItem('animate') || '';
+            } catch (error) { /* storage is blocked: keep the defaults */ }
+            if (/^(plasma|viridis|cividis|gray_r)$/.test(map)) root.dataset.map = map;
+            root.dataset.animate = animate || String(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+            root.classList.add('js');
+            // Fetch the heading font early. Pages opened straight from disk can't preload, and don't need to.
+            if (location.protocol !== 'file:') {
+                var font = document.createElement('link');
+                font.rel = 'preload';
+                font.as = 'font';
+                font.type = 'font/woff';
+                font.crossOrigin = 'anonymous';
+                font.href = 'assets/fonts/handjet.woff';
+                document.head.appendChild(font);
+            }
+        })(document.documentElement);
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@200..800&family=Atkinson+Hyperlegible+Next:wght@200..800&display=swap">
     <link rel="stylesheet" href="assets/css/styles.css">
-    <script src="assets/js/script.js" defer></script>
+    <noscript><style>.control, .forward, .beams, .needs-js, #portrait canvas, #scene > img, #clinical-rag figure, #scan, #network { display: none !important; }</style></noscript>
+    <script src="assets/js/core.js" defer></script>
+    <script src="assets/js/portrait-data.js" defer></script>
+    <script src="assets/js/portrait.js" defer></script>
+    <script src="assets/js/detect.js" defer></script>
+    <script src="assets/js/retrieve.js" defer></script>
+    <script src="assets/js/quality.js" defer></script>
+    <script src="assets/js/unet.js" defer></script>
+    <script src="assets/js/photos.js" defer></script>
+    <script src="assets/js/page.js" defer></script>
 </head>
 <body>
-    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <symbol id="icon-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.16c-3.08.67-3.73-1.31-3.73-1.31-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.92.1-.72.39-1.21.7-1.49-2.46-.28-5.05-1.23-5.05-5.49 0-1.21.43-2.2 1.14-2.97-.11-.28-.49-1.41.11-2.93 0 0 .93-.3 3.05 1.13a10.58 10.58 0 0 1 5.55 0c2.12-1.44 3.04-1.13 3.04-1.13.6 1.52.22 2.65.11 2.93.71.77 1.14 1.76 1.14 2.97 0 4.27-2.59 5.2-5.06 5.48.4.35.75 1.02.75 2.06v3.14c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></symbol>
-        <symbol id="icon-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M5.2 3a2.1 2.1 0 1 1 0 4.2A2.1 2.1 0 0 1 5.2 3ZM3.4 9h3.7v11.6H3.4V9Zm5.9 0h3.6v1.6h.1c.5-.9 1.7-1.9 3.4-1.9 3.7 0 4.4 2.4 4.4 5.5v6.4h-3.7v-5.7c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3v5.8H9.3V9Z"/></symbol>
-        <symbol id="icon-x" viewBox="0 0 24 24"><path fill="currentColor" d="M18.8 2.5h3l-6.6 7.6L23 21.5h-6.1l-4.8-7-6.1 7H3l7.2-8.3L2.7 2.5H9l4.3 6.4 5.5-6.4Zm-1.1 17h1.7L8.1 4.4H6.3l11.4 15.1Z"/></symbol>
-        <symbol id="icon-instagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.1"/></g><circle cx="17.4" cy="6.8" r="1.1" fill="currentColor"/></symbol>
-        <symbol id="icon-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M19.7 5.1A18.2 18.2 0 0 0 15.3 4l-.5 1a16.2 16.2 0 0 0-5.6 0l-.5-1a18 18 0 0 0-4.4 1.1C1.5 9.2.8 13.2 1.2 17.2a17.6 17.6 0 0 0 5.4 2.7l1.2-1.9-1.9-.9.5-.4a12.6 12.6 0 0 0 11.2 0l.5.4-1.9.9 1.2 1.9a17.6 17.6 0 0 0 5.4-2.7c.5-4.7-.8-8.6-3.1-12.1ZM8.7 15c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/></symbol>
-        <symbol id="icon-reddit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><ellipse cx="12" cy="14" rx="8" ry="5.6"/><path d="M12 8.4 13 3l4 .9M8.8 16.1c1.7 1.2 4.7 1.2 6.4 0"/><circle cx="18.2" cy="4" r="1.3"/><circle cx="4.2" cy="10.6" r="1.6"/><circle cx="19.8" cy="10.6" r="1.6"/></g><circle cx="9" cy="13" r="1" fill="currentColor"/><circle cx="15" cy="13" r="1" fill="currentColor"/></symbol>
-    </svg>
     <a class="skip-link" href="#main">Skip to content</a>
+
     <header class="site-header">
-        <div class="shell header-inner">
-            <a class="wordmark" href="#top">Piyush Gupta<span>.</span></a>
+        <div class="header-inner">
+            <a class="wordmark" href="#top">Piyush Gupta</a>
             <nav class="site-nav" id="site-nav" aria-label="Main navigation">
                 <a href="#work">Projects</a>
                 <a href="#experience">Experience</a>
                 <a href="#about">About</a>
                 <a href="#contact">Contact</a>
-                <a class="nav-resume" href="https://drive.google.com/file/d/1vpbyQZpK8CcHG2IV8W6To_LxbAFRq6NP/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Résumé <span aria-hidden="true">↗</span></a>
+                <a href="https://drive.google.com/file/d/1vpbyQZpK8CcHG2IV8W6To_LxbAFRq6NP/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Résumé</a>
+                <button class="param needs-js" type="button" id="animate" title="Turn animations on or off">animate=<span></span></button>
             </nav>
-            <div class="header-actions">
-                <button class="theme-toggle" type="button" aria-label="Switch to light theme">◐</button>
-                <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false"><span></span><span></span></button>
-            </div>
+            <label class="param needs-js">
+                <span aria-hidden="true">cmap=</span>
+                <select id="map" aria-label="cmap, page colours">
+                    <option value="plasma">plasma</option>
+                    <option value="viridis">viridis</option>
+                    <option value="cividis">cividis</option>
+                    <option value="gray_r">gray_r (light)</option>
+                </select>
+            </label>
+            <button class="menu-toggle needs-js" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
         </div>
+        <div class="progress" aria-hidden="true"></div>
     </header>
 
     <main id="main">
-        <section class="hero shell" id="top">
-            <div class="hero-copy">
-                <p class="hello">Hey there <span aria-hidden="true">✳</span></p>
-                <h1>I'm Piyush<span>.</span></h1>
-                <p class="hero-role">Machine learning engineer <span>based in Delhi, India.</span></p>
-                <p class="hero-lede">I spend my time working with images, training models, and figuring out how to make them useful in the real world. Lately, that's meant aerial imagery and medical data.</p>
-                <div class="hero-actions">
-                    <a class="button button-primary" href="#work">See my projects <span aria-hidden="true">↘</span></a>
-                    <a class="text-link" href="https://drive.google.com/file/d/1vpbyQZpK8CcHG2IV8W6To_LxbAFRq6NP/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">View résumé <span aria-hidden="true">↗</span></a>
+        <section class="row demo hero" id="top">
+            <div class="source">
+                <h1 class="display thin" data-live data-break="2 5">I'm Piyush. To a model, I'm 12,264 numbers.</h1>
+                <p class="lede">I'm a machine learning engineer in Delhi, India. I work with images, train models, and figure out how to make them useful in the real world. Lately, that's meant aerial imagery and medical data.</p>
+                <p class="actions">
+                    <a class="button" href="#work">See my projects</a>
+                    <a class="link" href="https://drive.google.com/file/d/1vpbyQZpK8CcHG2IV8W6To_LxbAFRq6NP/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">View résumé</a>
+                </p>
+                <div class="control" id="kernel-control">
+                    <p class="code" aria-hidden="true">conv2d(piyush, kernel=<span class="value" data-value>"sobel_x"</span>)</p>
+                    <fieldset class="kernels"><legend class="sr-only">Filter to run over the portrait</legend></fieldset>
+                    <p class="result" id="kernel-hint"><span class="for-mouse">Move across the portrait to run it.</span><span class="for-touch">Drag across the portrait to run it.</span> <span data-timing></span></p>
+                    <p class="result" id="still-note" hidden>Animations are off, as your device asks. <button type="button" class="link">Turn them on</button></p>
                 </div>
             </div>
-            <figure class="portrait-frame">
-                <div class="portrait-art">
-                    <img src="assets/images/portrait-pixel.webp" alt="Pixel-art portrait of Piyush Gupta" width="590" height="768">
-                    <canvas class="portrait-assembly" aria-hidden="true"></canvas>
+            <div class="output"><div class="bench">
+                <figure class="portrait" id="portrait">
+                    <canvas role="img" aria-label="Pixel portrait of Piyush Gupta, smiling, with curly dark hair and glasses. Moving across it reveals an edge map."></canvas>
+                    <noscript><img src="assets/images/portrait-pixel.webp" alt="Pixel portrait of Piyush Gupta" width="590" height="768"></noscript>
+                    <figcaption>56 × 73 pixels, three colours each. That's all of me a model gets.</figcaption>
+                </figure>
+                <div class="forward" aria-hidden="true">
+                    <div class="step"><div class="matrix" data-patch></div><span>pixels</span></div>
+                    <span class="operator">×</span>
+                    <div class="step"><div class="matrix" data-weights></div><span>kernel</span></div>
+                    <span class="operator">=</span>
+                    <div class="step"><div class="answer" data-answer></div><span>output</span></div>
                 </div>
-                <figcaption>A little pixel version of me <span aria-hidden="true">↗</span></figcaption>
-            </figure>
+                <svg class="beams" aria-hidden="true"><path></path></svg>
+            </div></div>
         </section>
 
-        <section class="section shell" id="work">
-            <div class="section-heading reveal"><div><p class="section-kicker">Things I've made</p><h2>Projects<span>.</span></h2></div></div>
-            <article class="project featured reveal">
-                <div class="project-meta"><span>At Iris Aerial Innovations</span><span>Computer vision</span></div>
-                <div class="project-body">
-                    <div class="project-title"><h3>Akshaa</h3><span class="project-number">01</span></div>
-                    <p class="project-lead">An imagery intelligence project for detecting and understanding defense objects across different images and points in time.</p>
-                    <div class="project-detail"><p>Akshaa works with digital and heterospectral imagery of objects such as tanks, aircraft, and ships. It brings detection and fine-grained subclassification together across 10+ broad classes and 130+ subclasses.</p><p>It also compares imagery over time to identify changes and brings the analysis together in a threat analysis chart. My work spans the image data, model development, and the wider analysis workflow.</p></div>
-                    <div class="project-tags"><span>Object detection</span><span>Subclassification</span><span>Change detection</span><span>Multimodal imagery</span></div>
+        <section id="work" aria-labelledby="work-title">
+            <div class="row band">
+                <div class="source"><h2 class="display" id="work-title" data-live>Projects</h2></div>
+                <div class="output"><p class="band-note needs-js">The highlighted values are live. Change one and its figure recomputes in your browser.</p></div>
+            </div>
+
+            <article class="row demo" id="akshaa">
+                <div class="source">
+                    <h3 class="display" data-live>Akshaa</h3>
+                    <p class="lead">An imagery intelligence project for detecting and understanding defense objects across different images and points in time.</p>
+                    <div class="control" id="detect-control">
+                        <p class="code" aria-hidden="true">akshaa.detect(<span data-scene-name>gates</span>, conf=<span class="value drag" data-value>0.50</span>)</p>
+                        <div class="slider">
+                            <div class="marks" data-marks aria-hidden="true"></div>
+                            <input type="range" min="0.3" max="1" step="0.01" value="0.5" aria-label="Confidence threshold">
+                        </div>
+                        <p class="result" data-result>6 aircraft found, 4 identified by type.</p>
+                        <fieldset class="choices"><legend class="sr-only">Scene</legend>
+                            <label><input type="radio" name="scene" value="gates" checked><span>Airport gates</span></label>
+                            <label><input type="radio" name="scene" value="b52s"><span>B-52s</span></label>
+                        </fieldset>
+                    </div>
+                    <div class="prose">
+                        <p>Akshaa works with digital and heterospectral imagery of objects such as tanks, aircraft, and ships. It brings detection and fine-grained subclassification together across 10+ broad classes and 130+ subclasses.</p>
+                        <p>It also compares imagery over time to identify changes and brings the analysis together in a threat analysis chart. My work spans the image data, model development, and the wider analysis workflow.</p>
+                    </div>
+                    <dl class="facts">
+                        <div><dt>Where</dt><dd>Iris Aerial Innovations</dd></div>
+                        <div><dt>Covers</dt><dd>Object detection, subclassification, change detection, multimodal imagery</dd></div>
+                    </dl>
+                </div>
+                <div class="output">
+                    <figure class="scene-figure">
+                        <div class="scene" id="scene"><img src="assets/images/akshaa-gates.webp" alt="Overhead view of six airliners parked around an airport terminal" width="772" height="768"><noscript><img src="assets/images/akshaa-detection-03.webp" alt="Aircraft detections with predicted subclasses around an airport terminal" width="772" height="768"></noscript></div>
+                        <figcaption><span>Saved Akshaa output. The boxes, labels and scores are the model's. The threshold is yours.</span> <span class="readout" data-readout aria-hidden="true"></span></figcaption>
+                    </figure>
+                    <figure class="export">
+                        <button class="zoom" type="button" data-zoom><img src="assets/images/akshaa-detection-01.webp" alt="Aircraft detections and predicted subclasses over a busy airport" width="861" height="768" loading="lazy"></button>
+                        <figcaption>A busier airport, exactly as the model exported it.</figcaption>
+                    </figure>
                 </div>
             </article>
-            <div class="akshaa-gallery reveal" aria-label="Akshaa aircraft detection examples">
-                <figure class="gallery-item"><img src="assets/images/akshaa-detection-01.webp" alt="Aircraft detections and predicted subclasses over an airport image" width="861" height="768" loading="lazy"><figcaption>Aircraft detection and subclassification on aerial imagery <span>01</span></figcaption></figure>
-                <figure class="gallery-item"><img src="assets/images/akshaa-detection-02.webp" alt="Aircraft detection boxes and predicted subclass labels on overhead imagery" width="527" height="480" loading="lazy"><figcaption>Fine-grained aircraft predictions <span>02</span></figcaption></figure>
-                <figure class="gallery-item"><img src="assets/images/akshaa-detection-03.webp" alt="Aircraft detections with predicted subclasses across an airport apron" width="772" height="768" loading="lazy"><figcaption>Aircraft detections across an airport apron <span>03</span></figcaption></figure>
-            </div>
-            <div class="project-list">
-                <article class="project project-row reveal">
-                    <div class="project-meta"><span>Independent project</span><span>Retrieval-augmented generation</span></div>
-                    <div class="project-body"><div class="project-title"><h3>Clinical RAG</h3><span class="project-number">02</span></div><p class="project-lead">A dual-channel RAG pipeline for making sense of structured and unstructured medical data.</p><div class="project-detail"><p>The project brings records, clinical notes, and conversations into a common evidence format. It combines global context with local, evidence-focused retrieval, using BM25 and FAISS to find relevant information about diseases and symptoms.</p><p>The prototype generates evidence-linked summaries and questions through a local language model, with a FastAPI interface for exploring the retrieval trace. It is not a replacement for professional clinical judgment.</p></div><div class="project-tags"><span>RAG</span><span>BM25</span><span>FAISS</span><span>FastAPI</span></div><a class="project-link" href="https://github.com/Pg1910/clinical-rag" target="_blank" rel="noopener noreferrer">View project on GitHub <span>↗</span></a></div>
-                </article>
-                <article class="project project-row reveal">
-                    <div class="project-meta"><span>Research at MANIT Bhopal</span><span>Medical imaging</span></div>
-                    <div class="project-body"><div class="project-title"><h3>GlaucFusion</h3><span class="project-number">03</span></div><p class="project-lead">A glaucoma detection pipeline combining vision transformers and segmentation.</p><div class="project-detail"><p>GlaucFusion brings together a supervised DINO vision transformer and an encoder-only EOMT. The work included a study of CNNs versus transformers, as well as an OpenCV quality gate to help filter unusable fundus images.</p><p>Across seven public datasets with over 30,000 images, the project reported 96% accuracy, four percentage points above its GlaucNet baseline.</p></div><div class="project-tags"><span>PyTorch</span><span>DINO ViT</span><span>EOMT</span><span>OpenCV</span></div><a class="project-link" href="https://github.com/Pg1910/glaucoma-detection-ai" target="_blank" rel="noopener noreferrer">View project on GitHub <span>↗</span></a></div>
-                </article>
-                <article class="project project-row reveal">
-                    <div class="project-meta"><span>Samsung PRISM</span><span>Medical imaging</span></div>
-                    <div class="project-body"><div class="project-title"><h3>Terahertz segmentation</h3><span class="project-number">04</span></div><p class="project-lead">Segmenting breast-cancer imagery with a custom dilated U-Net.</p><div class="project-detail"><p>I worked on the full image-processing path, from raw electromagnetic-field data to RGB images, augmentation, and heat-map evaluation. The model was trained using a combined BCE, Dice, and IoU loss.</p><p>Under the same training budget, the custom model outperformed a vanilla U-Net on both Dice and IoU. The work was accepted by Samsung R&amp;D mentors.</p></div><div class="project-tags"><span>TensorFlow</span><span>U-Net</span><span>Image segmentation</span></div><a class="project-link" href="https://github.com/Pg1910/breast_cancer_image_segmentation_of_terahertz_images_using_customUNET" target="_blank" rel="noopener noreferrer">View project on GitHub <span>↗</span></a></div>
-                </article>
-            </div>
-            <a class="more-link reveal" href="https://github.com/Pg1910" target="_blank" rel="noopener noreferrer">More of my work on GitHub <span>↗</span></a>
-        </section>
 
-        <section class="section experience-section" id="experience">
-            <div class="shell">
-                <div class="section-heading reveal"><div><p class="section-kicker">A bit of background</p><h2>Experience<span>.</span></h2></div></div>
-                <div class="experience-list">
-                    <article class="experience-row reveal"><p class="experience-date">Nov 2026 — Present</p><div><h3>Machine Learning Engineer</h3><p class="experience-org">Iris Aerial Innovations Pvt. Ltd. · Delhi</p><p>Working full-time on imagery intelligence, including Akshaa's detection, subclassification, change detection, and analysis workflow. I research and analyse approaches to visual data problems, design ML architectures, and build pipelines from scratch. During my internship at Iris, I trained models on datasets spanning more than 500,000 images. This work has involved both large-scale image processing and model development.</p></div></article>
-                    <article class="experience-row reveal"><p class="experience-date">Jul — Oct 2025</p><div><h3>Associate Agent Ops Engineer, ML</h3><p class="experience-org">AnyTechPros</p><p>Built satellite segmentation and change-detection pipelines and worked on SAR–optical preprocessing and reproducible retraining.</p></div></article>
-                    <article class="experience-row reveal"><p class="experience-date">Jun — Jul 2025</p><div><h3>ML Research Intern</h3><p class="experience-org">MANIT Bhopal</p><p>Developed GlaucFusion and explored vision transformers, image quality checks, and ophthalmology datasets.</p></div></article>
-                    <article class="experience-row reveal"><p class="experience-date">Dec 2024 — Mar 2025</p><div><h3>Research Intern, Samsung PRISM</h3><p class="experience-org">IIITDM Kurnool</p><p>Worked on a custom U-Net and an image-processing pipeline for terahertz breast-cancer segmentation.</p></div></article>
-                    <article class="experience-row reveal"><p class="experience-date">Independent work</p><div><h3>Freelance Projects</h3><p class="experience-org">Image data analysis &amp; processing</p><p>Worked on a variety of independent projects involving image data analysis and processing.</p></div></article>
+            <article class="row demo" id="clinical-rag">
+                <div class="source">
+                    <h3 class="display" data-live>Clinical RAG</h3>
+                    <p class="lead">A dual-channel RAG pipeline for making sense of structured and unstructured medical data.</p>
+                    <div class="control" id="retrieve-control">
+                        <p class="code"><span aria-hidden="true">retriever.search("</span><input class="value" type="text" value="chest pain" size="10" maxlength="28" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Search the notes"><span aria-hidden="true">")</span></p>
+                        <p class="result" data-result>3 of 8 notes match.</p>
+                        <div class="choices" data-queries>
+                            <button type="button">chest pain</button><button type="button">blood pressure</button><button type="button">allergy</button><button type="button">breathless</button>
+                        </div>
+                    </div>
+                    <div class="prose">
+                        <p>The project brings records, clinical notes, and conversations into a common evidence format. It combines global context with local, evidence-focused retrieval, using BM25 and FAISS to find relevant information about diseases and symptoms.</p>
+                        <p>The prototype generates evidence-linked summaries and questions through a local language model, with a FastAPI interface for exploring the retrieval trace. It is not a replacement for professional clinical judgment.</p>
+                    </div>
+                    <dl class="facts">
+                        <div><dt>Where</dt><dd>Independent project</dd></div>
+                        <div><dt>Built with</dt><dd>BM25, FAISS, FastAPI</dd></div>
+                    </dl>
+                    <p class="links"><a class="link" href="https://github.com/Pg1910/clinical-rag" target="_blank" rel="noopener noreferrer">View Clinical RAG on GitHub</a></p>
                 </div>
+                <div class="output">
+                    <figure>
+                        <ol class="notes" id="notes"></ol>
+                        <figcaption>Eight made-up notes about a made-up patient, ranked by BM25 on every keystroke. Each one keeps its evidence ID.</figcaption>
+                    </figure>
+                </div>
+            </article>
+
+            <article class="row demo" id="glaucfusion">
+                <div class="source">
+                    <h3 class="display" data-live>GlaucFusion</h3>
+                    <p class="lead">A glaucoma detection pipeline combining vision transformers and segmentation.</p>
+                    <div class="control" id="quality-control">
+                        <p class="code" aria-hidden="true">scan = blur(scan, <span class="value drag" data-value>0.8</span>)<br>score = laplacian(scan).var() <span class="comment" data-score></span><br>keep = score &gt; 15.0 <span class="comment" data-verdict># True</span></p>
+                        <div class="slider">
+                            <div class="plot" data-plot aria-hidden="true"></div>
+                            <input type="range" min="0.2" max="4" step="0.1" value="0.8" aria-label="Blur added to the scan">
+                        </div>
+                        <p class="result" data-result>Sharp enough to use.</p>
+                    </div>
+                    <div class="prose">
+                        <p>GlaucFusion brings together a supervised DINO vision transformer and an encoder-only EOMT. The work included a study of CNNs versus transformers, as well as an OpenCV quality gate to help filter unusable fundus images. The check above is that gate, with the same threshold.</p>
+                        <p>Across seven public datasets with over 30,000 images, the project reported 96% accuracy, four percentage points above its GlaucNet baseline.</p>
+                    </div>
+                    <dl class="facts">
+                        <div><dt>Where</dt><dd>Research at MANIT Bhopal</dd></div>
+                        <div><dt>Built with</dt><dd>PyTorch, DINO ViT, EOMT, OpenCV</dd></div>
+                    </dl>
+                    <p class="links"><a class="link" href="https://github.com/Pg1910/glaucoma-detection-ai/blob/main/glaucoma_detection_paper.pdf" target="_blank" rel="noopener noreferrer">Read the paper draft</a> <a class="link" href="https://github.com/Pg1910/glaucoma-detection-ai" target="_blank" rel="noopener noreferrer">View GlaucFusion on GitHub</a></p>
+                </div>
+                <div class="output">
+                    <figure class="scan" id="scan">
+                        <div class="scan-stage"><canvas width="512" height="512" role="img" aria-label="Drawing of the back of an eye, with a bright optic disc and branching vessels"></canvas><p class="stamp" aria-hidden="true">Too blurry</p></div>
+                        <figcaption>Not a patient. This retina is drawn by code, then scored for real.</figcaption>
+                    </figure>
+                </div>
+            </article>
+
+            <article class="row demo" id="terahertz">
+                <div class="source">
+                    <h3 class="display" data-live>Terahertz segmentation</h3>
+                    <p class="lead">Segmenting breast-cancer imagery with a custom dilated U-Net.</p>
+                    <div class="control" id="unet-control">
+                        <p class="code" aria-hidden="true">nn.Conv2d(1024, 1024, 3, dilation=<span class="value drag" data-value>2</span>)</p>
+                        <div class="slider">
+                            <div class="stops" aria-hidden="true"><span>3 × 3</span><span>5 × 5</span><span>7 × 7</span><span>9 × 9</span></div>
+                            <input type="range" min="1" max="4" step="1" value="2" aria-label="Dilation">
+                        </div>
+                        <p class="result" data-result>Nine weights now reach across 5 × 5 cells.</p>
+                    </div>
+                    <div class="prose">
+                        <p>I worked on the full image-processing path, from raw electromagnetic-field data to RGB images, augmentation, and heat-map evaluation. The model was trained using a combined BCE, Dice, and IoU loss.</p>
+                        <p>Under the same training budget, the custom model outperformed a vanilla U-Net on both Dice and IoU. The work was accepted by Samsung R&amp;D mentors.</p>
+                    </div>
+                    <dl class="facts">
+                        <div><dt>Where</dt><dd>Samsung PRISM</dd></div>
+                        <div><dt>Built with</dt><dd>PyTorch, U-Net</dd></div>
+                    </dl>
+                    <p class="links"><a class="link" href="https://github.com/Pg1910/breast_cancer_image_segmentation_of_terahertz_images_using_customUNET" target="_blank" rel="noopener noreferrer">View Terahertz segmentation on GitHub</a></p>
+                </div>
+                <div class="output">
+                    <figure class="network" id="network">
+                        <p class="stage-note" data-stage aria-hidden="true">Bottleneck: 1,024 channels, 16 × 16</p>
+                        <div class="stages" role="img" aria-label="U-Net shape: 256 by 256 pixels shrink to a 16 by 16 bottleneck with 1,024 channels, then grow back to 256 by 256"></div>
+                        <canvas class="field" aria-hidden="true"></canvas>
+                        <svg class="beams" aria-hidden="true"><path></path></svg>
+                        <figcaption>One channel of the bottleneck, with a made-up tumour. Move the kernel over it.</figcaption>
+                    </figure>
+                </div>
+            </article>
+
+            <div class="row band">
+                <div class="source"></div>
+                <div class="output"><p class="band-note"><a class="link" href="https://github.com/Pg1910" target="_blank" rel="noopener noreferrer">More of my work on GitHub</a></p></div>
             </div>
         </section>
 
-        <section class="section shell" id="about">
-            <div class="section-heading reveal"><div><p class="section-kicker">Outside the code</p><h2>A little about me<span>.</span></h2></div></div>
-            <div class="about-grid"><div class="about-copy reveal"><p class="about-lead">I'm a machine learning engineer who likes getting hands-on with the data, not just the model.</p><p>My work has taken me from aerial and satellite imagery to medical imaging and language models. I enjoy working through the details: cleaning data, testing ideas, and finding out what actually works.</p><p>I'm also pursuing a B.Tech at IIITDM Kurnool. Along the way, I've worked on freelance image-analysis projects and explored research with some great teams.</p></div><div class="achievement reveal"><span class="achievement-icon" aria-hidden="true">✳</span><p>Something I'm proud of</p><strong>Finalist at the first-ever Inter-IIIT Hackathon.</strong><span>Inter-IIIT Hackathon · 2026</span></div></div>
-            <div class="skills reveal"><div class="subheading"><div><p class="section-kicker">What I work with</p><h3>Tools &amp; technologies</h3></div><p>Some familiar friends from my projects.</p></div><ul class="tech-list" aria-label="Tools and technologies"><li><span class="tech-icon python" aria-hidden="true">Py</span>Python</li><li><span class="tech-icon pytorch" aria-hidden="true">◉</span>PyTorch</li><li><span class="tech-icon tensorflow" aria-hidden="true">TF</span>TensorFlow</li><li><span class="tech-icon opencv" aria-hidden="true">◌</span>OpenCV</li><li><span class="tech-icon hf" aria-hidden="true">✳</span>Hugging Face</li><li><span class="tech-icon sklearn" aria-hidden="true">sk</span>scikit-learn</li><li><span class="tech-icon docker" aria-hidden="true">▦</span>Docker</li><li><span class="tech-icon fastapi" aria-hidden="true">ϟ</span>FastAPI</li><li><span class="tech-icon git" aria-hidden="true">⑂</span>Git</li><li><span class="tech-icon dvc" aria-hidden="true">◇</span>DVC</li><li><span class="tech-icon linux" aria-hidden="true">&gt;_</span>Linux</li><li><span class="tech-icon sql" aria-hidden="true">≋</span>SQL</li><li><span class="tech-icon numpy" aria-hidden="true">N</span>NumPy</li><li><span class="tech-icon pandas" aria-hidden="true">▥</span>Pandas</li></ul></div>
+        <section class="row" id="experience" aria-labelledby="experience-title">
+            <div class="source"><h2 class="display stick" id="experience-title" data-live>Experience</h2></div>
+            <div class="output">
+                <ol class="roles">
+                    <li><p class="when">Nov 2026 – present</p><div><h3>Machine Learning Engineer</h3><p class="org">Iris Aerial Innovations Pvt. Ltd., Delhi</p><p>Working full-time on imagery intelligence, including Akshaa's detection, subclassification, change detection, and analysis workflow. I research and analyse approaches to visual data problems, design ML architectures, and build pipelines from scratch. During my internship at Iris, I trained models on datasets spanning more than 500,000 images. This work has involved both large-scale image processing and model development.</p></div></li>
+                    <li><p class="when">Jul – Oct 2025</p><div><h3>Associate Agent Ops Engineer, ML</h3><p class="org">AnyTechPros</p><p>Built satellite segmentation and change-detection pipelines and worked on SAR–optical preprocessing and reproducible retraining.</p></div></li>
+                    <li><p class="when">Jun – Jul 2025</p><div><h3>ML Research Intern</h3><p class="org">MANIT Bhopal</p><p>Developed GlaucFusion and explored vision transformers, image quality checks, and ophthalmology datasets.</p></div></li>
+                    <li><p class="when">Dec 2024 – Mar 2025</p><div><h3>Research Intern, Samsung PRISM</h3><p class="org">IIITDM Kurnool</p><p>Worked on a custom U-Net and an image-processing pipeline for terahertz breast-cancer segmentation.</p></div></li>
+                    <li><p class="when">Independent work</p><div><h3>Freelance Projects</h3><p class="org">Image data analysis and processing</p><p>Worked on a variety of independent projects involving image data analysis and processing.</p></div></li>
+                </ol>
+            </div>
         </section>
 
-        <section class="gallery-section">
-            <div class="shell">
-                <div class="subheading gallery-intro reveal">
-                    <div><p class="section-kicker">A little more personal</p><h3>Beyond the projects</h3></div>
-                    <div class="gallery-intro-copy">
-                        <p>Outside work, I like exploring the hills and getting to know people.</p>
-                        <p>I also love photography—mostly capturing places I visit and moments along the way.</p>
+        <section class="row" id="about" aria-labelledby="about-title">
+            <div class="source"><h2 class="display stick" id="about-title" data-live>A little about me</h2></div>
+            <div class="output">
+                <p class="about-lead">I'm a machine learning engineer who likes getting hands-on with the data, not just the model.</p>
+                <div class="prose wide">
+                    <p>My work has taken me from aerial and satellite imagery to medical imaging and language models. I enjoy working through the details: cleaning data, testing ideas, and finding out what actually works.</p>
+                    <p>I'm also pursuing a B.Tech at IIITDM Kurnool. Along the way, I've worked on freelance image-analysis projects and explored research with some great teams.</p>
+                    <p>Something I'm proud of: finalist at the first-ever Inter-IIIT Hackathon, in 2026.</p>
+                </div>
+                <h3 class="tools-title">What I work with</h3>
+                <dl class="tools">
+                    <div><dt>Write</dt><dd class="display" data-live>Python SQL</dd></div>
+                    <div><dt>Train</dt><dd class="display" data-live>PyTorch TensorFlow Hugging&nbsp;Face scikit-learn</dd></div>
+                    <div><dt>Prepare data</dt><dd class="display" data-live>OpenCV NumPy Pandas</dd></div>
+                    <div><dt>Ship</dt><dd class="display" data-live>FastAPI Docker DVC Git Linux</dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <section class="row demo" id="photos" aria-labelledby="photos-title">
+            <div class="source">
+                <div class="stick">
+                    <h2 class="display" id="photos-title" data-live>Beyond the projects</h2>
+                    <p class="lead">Outside work, I like exploring the hills and getting to know people. I also love photography, mostly capturing places I visit and moments along the way.</p>
+                    <div class="control" id="photos-control">
+                        <p class="code" aria-hidden="true">photos.resize(width=<span class="value drag" data-value>1024</span>)</p>
+                        <div class="slider"><input type="range" min="0" max="13" step="1" value="13" aria-label="Photo width in pixels"></div>
+                        <p class="result" data-result>Full size.</p>
                     </div>
                 </div>
-                <div class="gallery gallery-personal reveal" aria-label="Photography gallery">
-                    <figure class="gallery-item"><img src="assets/images/photography-01.webp" alt="Snow-covered mountain seen through branches" width="1024" height="768" loading="lazy"><figcaption>A glimpse through the trees <span>01</span></figcaption></figure>
-                    <figure class="gallery-item"><img src="assets/images/photography-04.webp" alt="Prayer flags and pine trees in front of snowy mountains" width="1024" height="768" loading="lazy"><figcaption>Mountain views <span>02</span></figcaption></figure>
-                    <figure class="gallery-item"><img src="assets/images/photography-02.webp" alt="Snowy mountain rising above a hillside path" width="768" height="1024" loading="lazy"><figcaption>On the hillside <span>03</span></figcaption></figure>
-                    <figure class="gallery-item"><img src="assets/images/photography-03.webp" alt="A hillside building decorated with colourful flags" width="1024" height="768" loading="lazy"><figcaption>A quiet stop <span>04</span></figcaption></figure>
-                    <figure class="gallery-item"><img src="assets/images/hackathon-01.webp" alt="Piyush and teammates at the Inter-IIIT Hackathon" width="1024" height="768" loading="lazy"><figcaption>Hackathon teammates <span>05</span></figcaption></figure>
-                    <figure class="gallery-item"><img src="assets/images/hackathon-02.webp" alt="Piyush's Inter-IIIT Hackathon event badge; QR code obscured" width="768" height="1024" loading="lazy"><figcaption>Event badge <span>06</span></figcaption></figure>
-                    <figure class="gallery-item"><img src="assets/images/hackathon-04.webp" alt="Piyush and friends at the Inter-IIIT Hackathon" width="1022" height="768" loading="lazy"><figcaption>One for the album <span>07</span></figcaption></figure>
-                    <figure class="gallery-item"><img src="assets/images/swaraksha-event.webp" alt="Piyush presenting the Akshaa display at the Swarakhsha event" width="1024" height="768" loading="lazy"><figcaption>Akshaa at the Swarakhsha event <span>08</span></figcaption></figure>
+            </div>
+            <div class="output">
+                <div class="gallery" role="group" aria-label="Photo gallery">
+                    <div class="strip">
+                        <figure style="--ratio: 1.333"><button class="zoom" type="button" data-zoom><img src="assets/images/photography-01.webp" alt="Snow-covered mountain seen through branches" width="1024" height="768" loading="lazy"></button><figcaption>A glimpse through the trees</figcaption></figure>
+                        <figure style="--ratio: 1.333"><button class="zoom" type="button" data-zoom><img src="assets/images/photography-04.webp" alt="Prayer flags and pine trees in front of snowy mountains" width="1024" height="768" loading="lazy"></button><figcaption>Mountain views</figcaption></figure>
+                        <figure style="--ratio: .75"><button class="zoom" type="button" data-zoom><img src="assets/images/photography-02.webp" alt="Snowy mountain rising above a hillside path" width="768" height="1024" loading="lazy"></button><figcaption>On the hillside</figcaption></figure>
+                    </div>
+                    <div class="strip">
+                        <figure style="--ratio: 1.333"><button class="zoom" type="button" data-zoom><img src="assets/images/hackathon-01.webp" alt="Piyush and teammates at the Inter-IIIT Hackathon" width="1024" height="768" loading="lazy"></button><figcaption>Hackathon teammates</figcaption></figure>
+                        <figure style="--ratio: .75"><button class="zoom" type="button" data-zoom><img src="assets/images/hackathon-02.webp" alt="Piyush's Inter-IIIT Hackathon event badge; QR code obscured" width="768" height="1024" loading="lazy"></button><figcaption>Event badge</figcaption></figure>
+                        <figure style="--ratio: 1.331"><button class="zoom" type="button" data-zoom><img src="assets/images/hackathon-04.webp" alt="Piyush and friends at the Inter-IIIT Hackathon" width="1022" height="768" loading="lazy"></button><figcaption>One for the album</figcaption></figure>
+                    </div>
+                    <div class="strip">
+                        <figure style="--ratio: 1.333"><button class="zoom" type="button" data-zoom><img src="assets/images/photography-03.webp" alt="A hillside building decorated with colourful flags" width="1024" height="768" loading="lazy"></button><figcaption>A quiet stop</figcaption></figure>
+                        <figure style="--ratio: 1.333"><button class="zoom" type="button" data-zoom><img src="assets/images/swaraksha-event.webp" alt="Piyush presenting the Akshaa display at the Swarakhsha event" width="1024" height="768" loading="lazy"></button><figcaption>Akshaa at the Swarakhsha event</figcaption></figure>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <section class="section shell research-section" id="research">
-            <div class="section-heading reveal"><div><p class="section-kicker">On my reading list</p><h2>Research notes<span>.</span></h2></div><p class="heading-note">A few papers I've read and datasets I've worked with.</p></div>
-            <div class="research-grid"><div class="research-column reveal"><h3>Papers <span>03</span></h3><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer"><span>01</span><strong>Attention Is All You Need</strong><span>↗</span></a><a href="https://arxiv.org/abs/2503.11651" target="_blank" rel="noopener noreferrer"><span>02</span><strong>VGGT: Visual Geometry Grounded Transformer</strong><span>↗</span></a><a href="https://github.com/Pg1910/glaucoma-detection-ai/blob/main/glaucoma_detection_paper.pdf" target="_blank" rel="noopener noreferrer"><span>03</span><strong>GONet: A Generalizable Deep Learning Model for Glaucoma Detection</strong><span>↗</span></a></div><div class="research-column reveal"><h3>Datasets <span>03</span></h3><a href="https://xviewdataset.org" target="_blank" rel="noopener noreferrer"><span>01</span><strong>xView</strong><span>↗</span></a><a href="https://rareplanes.org" target="_blank" rel="noopener noreferrer"><span>02</span><strong>RarePlanes</strong><span>↗</span></a><a href="https://justchenhao.github.io/LEVIR/" target="_blank" rel="noopener noreferrer"><span>03</span><strong>LEVIR-CD</strong><span>↗</span></a></div></div>
+        <section class="row" id="research" aria-labelledby="research-title">
+            <div class="source"><div class="stick"><h2 class="display" id="research-title" data-live>Research notes</h2><p class="lead">A few papers I've read and datasets I've worked with.</p></div></div>
+            <div class="output shelves">
+                <div><h3>Papers</h3><ul>
+                    <li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">Attention Is All You Need</a></li>
+                    <li><a href="https://arxiv.org/abs/2503.11651" target="_blank" rel="noopener noreferrer">VGGT: Visual Geometry Grounded Transformer</a></li>
+                    <li><a href="https://arxiv.org/abs/2502.19514" target="_blank" rel="noopener noreferrer">GONet: A Generalizable Deep Learning Model for Glaucoma Detection</a></li>
+                </ul></div>
+                <div><h3>Datasets</h3><ul>
+                    <li><a href="https://xviewdataset.org" target="_blank" rel="noopener noreferrer">xView</a></li>
+                    <li><a href="https://registry.opendata.aws/rareplanes/" target="_blank" rel="noopener noreferrer">RarePlanes</a></li>
+                    <li><a href="https://justchenhao.github.io/LEVIR/" target="_blank" rel="noopener noreferrer">LEVIR-CD</a></li>
+                </ul></div>
+            </div>
         </section>
 
-        <section class="contact-section" id="contact"><div class="shell contact-inner"><div class="reveal"><p class="section-kicker">A note to myself</p><blockquote>“Enjoy the process,<br><em>nothing stays on results.</em>”</blockquote><p class="motto-label">— My motto</p></div><div class="contact-details reveal"><h2>Contact me<span>.</span></h2><p>For professional enquiries, please email me at:</p><a class="email-link" href="mailto:gguptapiyush45@gmail.com?subject=Portfolio%20enquiry">gguptapiyush45@gmail.com <span>↗</span></a><p class="contact-note">Please include a little context in your message. I'll get back to you as soon as I can.</p></div></div></section>
+        <section class="contact" id="contact" aria-labelledby="contact-title">
+            <div class="contact-inner">
+                <figure class="motto"><blockquote class="display" data-live data-break="3">Enjoy the process, nothing stays on results.</blockquote><figcaption>My motto</figcaption></figure>
+                <div>
+                    <h2 id="contact-title">Contact me</h2>
+                    <p>For professional enquiries, please email me. Include a little context in your message and I'll get back to you as soon as I can.</p>
+                    <p class="email"><a href="mailto:gguptapiyush45@gmail.com?subject=Portfolio%20enquiry">gguptapiyush45@gmail.com</a></p>
+                    <p><button class="button needs-js" type="button" id="copy-email" data-email="gguptapiyush45@gmail.com">Copy address</button></p>
+                </div>
+            </div>
+        </section>
     </main>
-    <footer class="site-footer"><div class="shell footer-inner"><div><a class="wordmark" href="#top">Piyush Gupta<span>.</span></a><p>Machine learning engineer · Delhi, India</p></div><div class="socials" aria-label="Social profiles"><a href="https://github.com/Pg1910" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg><use href="#icon-github"></use></svg></a><a href="https://linkedin.com/in/piyush-gupta-200416309" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg><use href="#icon-linkedin"></use></svg></a><a href="https://x.com/Gupta_piyush03" target="_blank" rel="noopener noreferrer" aria-label="X"><svg><use href="#icon-x"></use></svg></a><a href="https://www.instagram.com/_piyush00_3_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg><use href="#icon-instagram"></use></svg></a><span class="social-handle" title="Discord: piyushgupta7904" aria-label="Discord username: piyushgupta7904"><svg><use href="#icon-discord"></use></svg><span>piyushgupta7904</span></span><a href="https://www.reddit.com/user/kalsii_1594/" target="_blank" rel="noopener noreferrer" aria-label="Reddit"><svg><use href="#icon-reddit"></use></svg></a><a class="writing-link" href="https://substack.com/@piyushgupta114232" target="_blank" rel="noopener noreferrer">Writing ↗</a></div><p class="copyright">© <span id="year">2026</span> Piyush Gupta</p></div></footer>
+
+    <footer class="site-footer">
+        <p>© <span id="year">2026</span> Piyush Gupta. Machine learning engineer, Delhi, India.</p>
+        <ul>
+            <li><a href="https://github.com/Pg1910" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://linkedin.com/in/piyush-gupta-200416309" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="https://x.com/Gupta_piyush03" target="_blank" rel="noopener noreferrer">X</a></li>
+            <li><a href="https://www.instagram.com/_piyush00_3_/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+            <li><a href="https://www.reddit.com/user/kalsii_1594/" target="_blank" rel="noopener noreferrer">Reddit</a></li>
+            <li><a href="https://substack.com/@piyushgupta114232" target="_blank" rel="noopener noreferrer">Writing</a></li>
+            <li>Discord: piyushgupta7904</li>
+        </ul>
+    </footer>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Photo">
+        <img alt="">
+        <div class="lightbox-bar"><p></p><button type="button" data-step="-1">Previous</button><button type="button" data-step="1">Next</button><button type="button" data-close autofocus>Close</button></div>
+    </dialog>
 </body>
 </html>
