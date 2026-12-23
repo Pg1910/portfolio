@@ -19,7 +19,7 @@ Then visit `http://localhost:8000`. No build step is required.
 - `index.html` — page content and links.
 - `assets/css/` and `assets/js/` — styles and interactions.
 - `assets/images/` — images used on the current site.
-- `assets/fonts/` — the Handjet heading font and its licence.
+- `assets/fonts/` — the three fonts and their licence: Hubot Sans for headings, Red Hat Text for reading, JetBrains Mono for code.
 - `favicon.svg` — the tab icon for current browsers. `favicon.ico` is the fallback.
 - `assets/legacy/` — older images and project covers kept for reference, not used by the current page.
 - `PiyushGupta.pdf` and `favicon.ico` remain at the root to preserve their existing URLs.
@@ -32,9 +32,13 @@ The legacy images and covers have moved, so any external links to their old root
 - Edit `index.html` for project descriptions, experience, skills, links, and contact information.
 - The résumé buttons link to the shared Google Drive résumé. Update both links in `index.html` when the résumé location changes; check its sharing permissions before publishing.
 - Edit `assets/css/styles.css` for the responsive layout. The four colour themes at the top of that file are matplotlib colormaps, and `gray_r` is the light one. The visitor's choice is saved in browser storage when available.
-- Headings use a trimmed copy of Handjet. The original draws every dot with 192 points, which froze slower phones for about a second. This copy draws the same letters with 4 points per dot, and covers English and Western European characters. To go back to the full font, delete the first `@font-face` rule in `assets/css/styles.css` and add `family=Handjet:wght@100..900` to the Google Fonts link in `index.html`.
+- To change a font, replace its file in `assets/fonts/`, then update its `@font-face` rule and the `--display`, `--text` or `--mono` variable at the top of `assets/css/styles.css`, and the preload list near the top of `index.html`. The files are Google's Latin subsets, so they cover English and Western European characters.
+- Any element with a `data-live` attribute gets the heading effect: it arrives as coarse cells, sharpens into type, and turns back into cells near the pointer. The real text always stays in the page underneath.
 - Animations follow the device's reduced-motion setting. The `animate` switch in the header overrides it. On Windows, that setting is Settings > Accessibility > Visual effects > Animation effects.
-- The Akshaa boxes are drawn live over `akshaa-gates.webp` and `akshaa-b52s.webp`. Those are `akshaa-detection-03.webp` and `akshaa-detection-02.webp` with their labels painted out, and the coordinates and scores in `assets/js/detect.js` were read from the originals. A clean, unlabelled export would be a better background if you have one. The photography gallery uses `photography-01.webp` through `photography-04.webp`, `hackathon-01.webp`, `hackathon-02.webp`, `hackathon-04.webp`, and `swaraksha-event.webp` in `assets/images/`. To update them, replace the images or edit their paths, alt text, and captions in `index.html`. The event badge QR code is obscured.
+- The Akshaa boxes are drawn live over `akshaa-gates.webp` and `akshaa-b52s.webp`. Those are `akshaa-detection-03.webp` and `akshaa-detection-02.webp` with their labels painted out, and the coordinates and scores in `assets/js/detect.js` were read from the originals. A clean, unlabelled export would be a better background if you have one.
+- The outlines in `assets/js/compare.js` come from Akshaa's own change map. The ones in `assets/js/segment.js` were traced by hand from `akshaa-railway.webp`, so the counts and areas on the page are approximate. The model's own numbers would be better if you have them.
+- `glaucfusion-pipeline.webp` is the original pipeline diagram with a few cut-off or misspelt labels repaired.
+- The photography gallery uses `photography-01.webp` through `photography-04.webp`, `hackathon-01.webp`, `hackathon-02.webp`, `hackathon-04.webp`, and `swaraksha-event.webp` in `assets/images/`. To update them, replace the images or edit their paths, alt text, and captions in `index.html`. The event badge QR code is obscured.
 - The Discord entry shows a username rather than a profile link; add a profile URL if you have one.
 
 ## Demos
@@ -42,13 +46,18 @@ The legacy images and covers have moved, so any external links to their old root
 | Section | Script | What runs |
 | --- | --- | --- |
 | Portrait | `portrait.js`, `portrait-data.js` | A 3 × 3 convolution over a 56 × 73 pixel portrait |
-| Akshaa | `detect.js` | A confidence threshold over saved model output |
-| Clinical RAG | `retrieve.js` | BM25 over eight made-up notes, with the project's default settings |
+| Headings | `headings.js` | Each heading averaged into 16, 8, 4 and 2 pixel cells |
+| Akshaa, detection | `detect.js` | A confidence threshold over saved model output |
+| Akshaa, change detection | `compare.js` | A wipe between two dates, with the outlines from Akshaa's change map |
+| Akshaa, the hard parts | `boxes.js` | Rotated box to upright box, and inverse-count class weights for 140 made-up classes |
+| Akshaa, infrastructure | `segment.js` | Count and pixel area per class on one exported frame |
+| Clinical RAG | `retrieve.js` | BM25 over eight made-up notes, then the project's reranking rules for each part of a SOAP note |
 | GlaucFusion | `quality.js` | The Laplacian-variance blur check, threshold 15, on a retina drawn by code |
-| Terahertz | `unet.js` | Dilated convolution on a 16 × 16 grid of made-up values |
+| Terahertz, the network | `unet.js` | Dilated convolution on a 16 × 16 grid of made-up values |
+| Terahertz, the result | `masks.js` | A threshold and live Dice score on one real prediction |
 | Photos | `photos.js` | Resolution slider and full-size viewer |
 
-`core.js` holds the colormaps and the shared slider. `page.js` handles headings, the header, and the contact button.
+`core.js` holds the colormaps and the shared slider. `page.js` handles the header, the menu, and the contact button.
 
 ## Deploy on Vercel
 

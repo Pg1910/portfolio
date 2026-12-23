@@ -118,7 +118,7 @@
         digits.width = cell * 10;
         digits.height = cell;
         const pen = digits.getContext('2d');
-        pen.font = `600 ${cell * 1.02}px "Atkinson Hyperlegible Mono", ui-monospace, monospace`;
+        pen.font = `600 ${cell * 1.02}px "JetBrains Mono", ui-monospace, monospace`;
         pen.textAlign = 'center';
         pen.textBaseline = 'middle';
         for (let digit = 0; digit < 10; digit++) {
@@ -183,7 +183,7 @@
     function drawAxes() {
         const tick = 5 * ratio;
         context.fillStyle = colours.muted;
-        context.font = `500 ${12 * ratio}px "Atkinson Hyperlegible Mono", ui-monospace, monospace`;
+        context.font = `500 ${12 * ratio}px "JetBrains Mono", ui-monospace, monospace`;
         context.textBaseline = 'middle';
         context.textAlign = 'right';
         for (let y = 0; y < ROWS; y += 10) {

@@ -1,4 +1,5 @@
-/* Clinical RAG. BM25Okapi as the project uses it (rank_bm25, default settings), over eight made-up notes. */
+/* Clinical RAG. BM25Okapi as the project uses it (rank_bm25, default settings), over eight made-up notes,
+   then the project's own rules for the part of a SOAP note being written. */
 (() => {
     // ID prefixes follow the project: CN note, CV conversation, L lab, M monitor, CF full record, CS summary.
     const NOTES = [
@@ -31,18 +32,38 @@
         return score + (idf.get(word) || 0) * count * (K1 + 1) / (count + K1 * (1 - B + B * tokens.length / averageLength));
     }, 0));
 
+    /* Reranking, copied from the project: note types that suit the section get 1.3x, each telling word adds 5% up to 25%,
+       and a note full of numbers gets 1.2x when the section is about measurements. */
+    const SECTIONS = {
+        S: { name: 'Subjective', says: 'what the patient says, so conversations and notes move up', types: ['CV', 'CN'], words: ['pain', 'fell', 'fall', 'hurt', 'ache', 'cannot', 'unable', 'worse', 'better', 'duration', 'started', 'began', 'feeling', 'complains', 'reports', 'states', 'denies', 'history', 'symptom', 'complaint', 'concern', 'worried', 'noticed'] },
+        O: { name: 'Objective', says: 'what was measured, so labs, monitors and summaries move up', types: ['CS', 'L', 'M'], words: ['mg/dl', 'mmol', 'bpm', 'mmhg', '%', 'mg', 'ml', 'kg', 'temperature', 'pulse', 'bp', 'resp', 'spo2', 'hr', 'lab', 'vital', 'exam', 'finding', 'observed', 'measured', 'elevated', 'decreased', 'normal', 'abnormal', 'positive', 'negative'] },
+        A: { name: 'Assessment', says: 'the likely diagnosis, so summaries and full records move up', types: ['CS', 'CF', 'N'], words: ['diagnosis', 'diagnosed', 'impression', 'assessment', 'problem', 'condition', 'disorder', 'syndrome', 'disease', 'likely', 'probable', 'suspect', 'differential', 'rule out', 'consistent with', 'secondary to', 'due to', 'caused by', 'etiology'] },
+        P: { name: 'Plan', says: 'what happens next, so summaries and notes move up', types: ['CS', 'CN'], words: ['plan', 'order', 'prescribe', 'recommend', 'schedule', 'follow-up', 'refer', 'consult', 'monitor', 'continue', 'start', 'stop', 'increase', 'decrease', 'change', 'treatment', 'therapy', 'medication', 'procedure'] }
+    };
+    function boost(section, [id, text]) {
+        if (!SECTIONS[section]) return 1;
+        const { types, words: telling } = SECTIONS[section];
+        const lower = text.toLowerCase();
+        let factor = types.includes(id.split('-')[0]) ? 1.3 : 1;
+        factor *= 1 + .05 * Math.min(5, telling.filter(word => lower.includes(word)).length);
+        if (section === 'O' && (text.match(/\d+\.?\d*/g) || []).length >= 3) factor *= 1.2;
+        return factor;
+    }
+
     const panel = document.getElementById('retrieve-control');
     const list = document.getElementById('notes');
     const input = panel.querySelector('input');
     const result = panel.querySelector('[data-result]');
     const buttons = [...panel.querySelectorAll('[data-queries] button')];
+    const sectionText = panel.querySelector('[data-section]');
+    let section = '';
 
     const rows = NOTES.map(([id, text]) => {
         const element = list.appendChild(document.createElement('li'));
-        element.innerHTML = '<span class="id"></span><span class="text"></span><span class="score"><span></span><i></i></span>';
+        element.innerHTML = '<span class="id"></span><span class="text"></span><span class="score"><span></span><i></i><small></small></span>';
         element.querySelector('.id').textContent = id;
         const [, body, score] = element.children;
-        return { element, text, body, number: score.firstElementChild };
+        return { element, text, body, number: score.firstElementChild, factor: score.lastElementChild };
     });
 
     /** Rebuild a note's text with the matching words marked. */
@@ -59,7 +80,8 @@
     function run() {
         input.style.setProperty('--chars', Math.max(3, input.value.length));
         const query = words(input.value);
-        const scores = search(query);
+        const factors = NOTES.map(note => boost(section, note));
+        const scores = search(query).map((score, i) => score * factors[i]);
         const best = Math.max(...scores, 1e-9);
         const before = rows.map(row => row.element.offsetTop);
         const order = rows.map((_, i) => i).sort((a, b) => scores[b] - scores[a] || a - b);
@@ -72,6 +94,7 @@
             row.element.style.setProperty('--s', scores[i] / best);
             row.element.style.setProperty('--c', site.ink(scores[i] / best));
             row.number.textContent = scores[i].toFixed(2);
+            row.factor.textContent = section && hit ? `×${factors[i].toFixed(2)}` : '';
             highlight(row, query);
         });
         if (!site.still) {
@@ -83,7 +106,7 @@
 
         const hits = scores.filter(score => score > 0).length;
         if (!query.length) result.textContent = 'Type a symptom, a drug or a test.';
-        else if (hits) result.textContent = hits === 1 ? '1 of 8 notes matches.' : `${hits} of 8 notes match.`;
+        else if (hits) result.textContent = (hits === 1 ? '1 of 8 notes matches.' : `${hits} of 8 notes match.`) + (section ? ` ${SECTIONS[section].name} is ${SECTIONS[section].says}.` : '');
         else result.textContent = 'No note uses that word. BM25 needs an exact match, so the real project also searches by meaning with FAISS.';
         buttons.forEach(button => button.setAttribute('aria-pressed', button.textContent === input.value.trim().toLowerCase()));
     }
@@ -104,6 +127,13 @@
     input.addEventListener('focus', () => clearInterval(typing));
     input.addEventListener('input', () => { clearInterval(typing); result.setAttribute('role', 'status'); run(); });
     buttons.forEach(button => button.addEventListener('click', () => { result.setAttribute('role', 'status'); type(button.textContent); }));
+    panel.addEventListener('change', event => {
+        if (event.target.name !== 'section') return;
+        section = event.target.value;
+        sectionText.textContent = section ? `"${section}"` : 'None';
+        result.setAttribute('role', 'status');
+        run();
+    });
     site.onMap(run);
 
     if (site.still) {
