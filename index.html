@@ -30,30 +30,34 @@
             if (/^(plasma|viridis|cividis|gray_r)$/.test(map)) root.dataset.map = map;
             root.dataset.animate = animate || String(!matchMedia('(prefers-reduced-motion: reduce)').matches);
             root.classList.add('js');
-            // Fetch the heading font early. Pages opened straight from disk can't preload, and don't need to.
+            // Fetch the fonts early. Pages opened straight from disk can't preload, and don't need to.
             if (location.protocol !== 'file:') {
-                var font = document.createElement('link');
-                font.rel = 'preload';
-                font.as = 'font';
-                font.type = 'font/woff';
-                font.crossOrigin = 'anonymous';
-                font.href = 'assets/fonts/handjet.woff';
-                document.head.appendChild(font);
+                ['hubot-sans', 'red-hat-text', 'jetbrains-mono'].forEach(function (name) {
+                    var font = document.createElement('link');
+                    font.rel = 'preload';
+                    font.as = 'font';
+                    font.type = 'font/woff2';
+                    font.crossOrigin = 'anonymous';
+                    font.href = 'assets/fonts/' + name + '.woff2';
+                    document.head.appendChild(font);
+                });
             }
         })(document.documentElement);
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@200..800&family=Atkinson+Hyperlegible+Next:wght@200..800&display=swap">
     <link rel="stylesheet" href="assets/css/styles.css">
-    <noscript><style>.control, .forward, .beams, .needs-js, #portrait canvas, #scene > img, #clinical-rag figure, #scan, #network { display: none !important; }</style></noscript>
+    <noscript><style>.control, .forward, .beams, .needs-js, #portrait canvas, #scene > img, #boxes, #balance, #clinical-rag figure, #scan, #network, #masks { display: none !important; } #compare { aspect-ratio: auto; } #compare img { position: static; height: auto; clip-path: none; }</style></noscript>
     <script src="assets/js/core.js" defer></script>
+    <script src="assets/js/headings.js" defer></script>
     <script src="assets/js/portrait-data.js" defer></script>
     <script src="assets/js/portrait.js" defer></script>
     <script src="assets/js/detect.js" defer></script>
+    <script src="assets/js/compare.js" defer></script>
+    <script src="assets/js/boxes.js" defer></script>
+    <script src="assets/js/segment.js" defer></script>
     <script src="assets/js/retrieve.js" defer></script>
     <script src="assets/js/quality.js" defer></script>
     <script src="assets/js/unet.js" defer></script>
+    <script src="assets/js/masks.js" defer></script>
     <script src="assets/js/photos.js" defer></script>
     <script src="assets/js/page.js" defer></script>
 </head>
@@ -88,7 +92,7 @@
     <main id="main">
         <section class="row demo hero" id="top">
             <div class="source">
-                <h1 class="display thin" data-live data-break="2 5">I'm Piyush. To a model, I'm 12,264 numbers.</h1>
+                <h1 class="display waiting" data-live>I'm Piyush.<br>To a model, I'm<br>12,264 numbers.</h1>
                 <p class="lede">I'm a machine learning engineer in Delhi, India. I work with images, train models, and figure out how to make them useful in the real world. Lately, that's meant aerial imagery and medical data.</p>
                 <p class="actions">
                     <a class="button" href="#work">See my projects</a>
@@ -121,71 +125,195 @@
         <section id="work" aria-labelledby="work-title">
             <div class="row band">
                 <div class="source"><h2 class="display" id="work-title" data-live>Projects</h2></div>
-                <div class="output"><p class="band-note needs-js">The highlighted values are live. Change one and its figure recomputes in your browser.</p></div>
+                <div class="output"><div>
+                    <p class="band-note needs-js">The highlighted values are live. Change one and its figure recomputes in your browser.</p>
+                    <ul class="jump">
+                        <li><a class="link" href="#akshaa">Akshaa</a></li>
+                        <li><a class="link" href="#clinical-rag">Clinical RAG</a></li>
+                        <li><a class="link" href="#glaucfusion">GlaucFusion</a></li>
+                        <li><a class="link" href="#terahertz">Terahertz segmentation</a></li>
+                    </ul>
+                </div></div>
             </div>
 
-            <article class="row demo" id="akshaa">
-                <div class="source">
-                    <h3 class="display" data-live>Akshaa</h3>
-                    <p class="lead">An imagery intelligence project for detecting and understanding defense objects across different images and points in time.</p>
-                    <div class="control" id="detect-control">
-                        <p class="code" aria-hidden="true">akshaa.detect(<span data-scene-name>gates</span>, conf=<span class="value drag" data-value>0.50</span>)</p>
-                        <div class="slider">
-                            <div class="marks" data-marks aria-hidden="true"></div>
-                            <input type="range" min="0.3" max="1" step="0.01" value="0.5" aria-label="Confidence threshold">
+            <article id="akshaa" aria-labelledby="akshaa-title">
+                <div class="row demo">
+                    <div class="source">
+                        <h3 class="display" id="akshaa-title" data-live>Akshaa</h3>
+                        <p class="lead">The imagery intelligence project I work on at Iris Aerial Innovations. It has two parts.</p>
+                        <ul class="parts">
+                            <li><a href="#akshaa-defence"><b>Defence</b> <span>Finds objects, names them, and marks what changed.</span></a></li>
+                            <li><a href="#akshaa-infrastructure"><b>Infrastructure</b> <span>Outlines what's on the ground, counts it, and measures it.</span></a></li>
+                        </ul>
+                        <h4 class="display" id="akshaa-defence" data-live>Akshaa for defence</h4>
+                        <div class="control" id="detect-control">
+                            <p class="code" aria-hidden="true">akshaa.detect(<span data-scene-name>gates</span>, conf=<span class="value drag" data-value>0.50</span>)</p>
+                            <div class="slider">
+                                <div class="marks" data-marks aria-hidden="true"></div>
+                                <input type="range" min="0.3" max="1" step="0.01" value="0.5" aria-label="Confidence threshold">
+                            </div>
+                            <p class="result" data-result>6 aircraft found, 4 identified by type.</p>
+                            <fieldset class="choices"><legend class="sr-only">Scene</legend>
+                                <label><input type="radio" name="scene" value="gates" checked><span>Airport gates</span></label>
+                                <label><input type="radio" name="scene" value="b52s"><span>B-52s</span></label>
+                            </fieldset>
                         </div>
-                        <p class="result" data-result>6 aircraft found, 4 identified by type.</p>
-                        <fieldset class="choices"><legend class="sr-only">Scene</legend>
-                            <label><input type="radio" name="scene" value="gates" checked><span>Airport gates</span></label>
-                            <label><input type="radio" name="scene" value="b52s"><span>B-52s</span></label>
-                        </fieldset>
+                        <div class="prose">
+                            <p>This part works with digital and heterospectral imagery of objects such as tanks, aircraft, and ships. It detects them across 10+ broad classes, then names the exact type from 140+ subclasses.</p>
+                            <p>The results come together in a threat analysis chart. My work spans the image data, model development, and the wider analysis workflow.</p>
+                        </div>
+                        <dl class="facts">
+                            <div><dt>Where</dt><dd>Iris Aerial Innovations</dd></div>
+                            <div><dt>Covers</dt><dd>Object detection, subclassification, change detection, multimodal imagery</dd></div>
+                        </dl>
                     </div>
-                    <div class="prose">
-                        <p>Akshaa works with digital and heterospectral imagery of objects such as tanks, aircraft, and ships. It brings detection and fine-grained subclassification together across 10+ broad classes and 130+ subclasses.</p>
-                        <p>It also compares imagery over time to identify changes and brings the analysis together in a threat analysis chart. My work spans the image data, model development, and the wider analysis workflow.</p>
+                    <div class="output stack">
+                        <figure class="scene-figure">
+                            <div class="scene" id="scene"><img src="assets/images/akshaa-gates.webp" alt="Overhead view of six airliners parked around an airport terminal" width="772" height="768"><noscript><img src="assets/images/akshaa-detection-03.webp" alt="Aircraft detections with predicted subclasses around an airport terminal" width="772" height="768"></noscript></div>
+                            <figcaption><span>Saved Akshaa output. The boxes, labels and scores are the model's. The threshold is yours.</span> <span class="readout" data-readout aria-hidden="true"></span></figcaption>
+                        </figure>
+                        <div class="exports">
+                            <figure>
+                                <button class="zoom" type="button" data-zoom><img src="assets/images/akshaa-detection-01.webp" alt="Aircraft detections and predicted subclasses over a busy airport" width="861" height="768" loading="lazy"></button>
+                                <figcaption>A busier airport, exactly as the model exported it.</figcaption>
+                            </figure>
+                            <figure>
+                                <button class="zoom" type="button" data-zoom><img src="assets/images/akshaa-airfield.webp" alt="Detections over a small airfield: light aircraft on the tarmac and vehicles parked along its edge" width="879" height="880" loading="lazy"></button>
+                                <figcaption>A small airfield. Here it picks out vehicles as well as aircraft.</figcaption>
+                            </figure>
+                        </div>
                     </div>
-                    <dl class="facts">
-                        <div><dt>Where</dt><dd>Iris Aerial Innovations</dd></div>
-                        <div><dt>Covers</dt><dd>Object detection, subclassification, change detection, multimodal imagery</dd></div>
-                    </dl>
                 </div>
-                <div class="output">
-                    <figure class="scene-figure">
-                        <div class="scene" id="scene"><img src="assets/images/akshaa-gates.webp" alt="Overhead view of six airliners parked around an airport terminal" width="772" height="768"><noscript><img src="assets/images/akshaa-detection-03.webp" alt="Aircraft detections with predicted subclasses around an airport terminal" width="772" height="768"></noscript></div>
-                        <figcaption><span>Saved Akshaa output. The boxes, labels and scores are the model's. The threshold is yours.</span> <span class="readout" data-readout aria-hidden="true"></span></figcaption>
-                    </figure>
-                    <figure class="export">
-                        <button class="zoom" type="button" data-zoom><img src="assets/images/akshaa-detection-01.webp" alt="Aircraft detections and predicted subclasses over a busy airport" width="861" height="768" loading="lazy"></button>
-                        <figcaption>A busier airport, exactly as the model exported it.</figcaption>
-                    </figure>
+
+                <div class="row demo follows" id="akshaa-change">
+                    <div class="source">
+                        <h5 class="display" data-live>What changed between two dates</h5>
+                        <p class="lead">Akshaa compares images of one place over a period of time and marks every object that left, arrived, or moved.</p>
+                        <div class="control" id="compare-control">
+                            <p class="code" aria-hidden="true">akshaa.compare(before, after, wipe=<span class="value drag" data-value>1.00</span>)</p>
+                            <div class="slider"><input type="range" min="0" max="1" step="0.01" value="1" aria-label="How much of the later image to show"></div>
+                            <p class="result" data-result>2 aircraft gone, 1 replaced by a new one.</p>
+                        </div>
+                        <div class="prose">
+                            <p>The pipeline takes a set of images, matches where each object was with where it is now, and maps the difference with pixel accuracy. The outlines here come from its change map.</p>
+                        </div>
+                    </div>
+                    <div class="output stack">
+                        <figure class="compare-figure">
+                            <div class="compare" id="compare">
+                                <img src="assets/images/akshaa-before.webp" alt="Before: three aircraft on their stands, tinted yellow" width="868" height="356" loading="lazy">
+                                <img src="assets/images/akshaa-after.webp" alt="After: two of the stands are empty and a smaller aircraft is on the middle one" width="868" height="356" loading="lazy">
+                            </div>
+                            <figcaption>The same stands on two dates. Drag across to bring in the later one.</figcaption>
+                        </figure>
+                        <figure class="export">
+                            <button class="zoom" type="button" data-zoom><img src="assets/images/akshaa-change-map.webp" alt="Change map: two aircraft in red, one in green, and unchanged areas in grey" width="477" height="257" loading="lazy"></button>
+                            <figcaption>The change map as Akshaa exported it. Red has gone, green is new, and grey hasn't moved.</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <div class="row demo follows" id="akshaa-challenges">
+                    <div class="source">
+                        <h5 class="display" data-live>The hard parts</h5>
+                        <p class="lead">More than 140 subclasses, seen from above, at any angle, and never enough images of the rare ones.</p>
+                        <div class="control" id="boxes-control">
+                            <p class="code" aria-hidden="true">obb_to_aabb(plane, angle=<span class="value drag" data-value>30</span>)</p>
+                            <div class="slider"><input type="range" min="0" max="180" step="1" value="30" aria-label="Angle of the aircraft in degrees"></div>
+                            <p class="result" data-result>Most of the upright box is background, not aircraft.</p>
+                        </div>
+                        <dl class="hard">
+                            <div><dt>Rotated boxes</dt><dd>Some labels came as rotated boxes (OBB) and had to become upright ones (AABB). I take the smallest and largest corner in each direction and clip them to the image. The more an object is turned, the more background comes along with it.</dd></div>
+                            <div><dt>Orientation</dt><dd>From above, an aircraft can point any way. The model has to give it the same name every time.</dd></div>
+                            <div><dt>Class balance</dt><dd>A few common subclasses would drown out the rest, so each class is weighted by one over its image count, scaled so the average weight is 1. On top of that, a focal loss built on Euler's number, <code>(1 - exp(-ce))**2 * ce</code>, turns down the examples the model already gets right.</dd></div>
+                            <div><dt>Collecting images</dt><dd>I gathered imagery from Google Earth and Esri.</dd></div>
+                            <div><dt>Labelling by hand</dt><dd>Some subclasses are irregular, or aren't in any ready-made dataset. I annotated those myself.</dd></div>
+                            <div><dt>Parallel GPUs</dt><dd>Training ran on several GPUs at once. The hard part was testing and verifying the results to reach the best accuracy.</dd></div>
+                        </dl>
+                    </div>
+                    <div class="output stack">
+                        <figure class="boxes-figure" id="boxes">
+                            <canvas role="img" aria-label="Pixel drawing of an aircraft from above, with a tight rotated box and the larger upright box around it"></canvas>
+                            <figcaption>Dashed: the rotated label. Solid: the upright box it turns into. Drag the plane to turn it.</figcaption>
+                        </figure>
+                        <figure class="balance" id="balance">
+                            <p class="stage-note" data-class aria-hidden="true">140 classes, most common first</p>
+                            <canvas role="img" aria-label="Two mirrored bar charts over 140 classes. The common classes have the most images and the smallest weight. The rare ones have few images and a large weight."></canvas>
+                            <figcaption>Made-up class sizes, weighted with the project's formula. Multiply the two and every class counts the same.</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <div class="row demo">
+                    <div class="source">
+                        <h4 class="display" id="akshaa-infrastructure" data-live>Akshaa for infrastructure</h4>
+                        <p class="lead">Aerial footage goes in. What comes out is every object on the ground: outlined, counted, and measured.</p>
+                        <div class="control" id="segment-control">
+                            <p class="code" aria-hidden="true">akshaa.segment(frame, show=<span class="value" data-value>"all"</span>)</p>
+                            <fieldset class="choices"><legend class="sr-only">Class to show</legend>
+                                <label><input type="radio" name="segment" value="all" checked><span>Everything</span></label>
+                                <label><input type="radio" name="segment" value="tree"><span>Trees</span></label>
+                                <label><input type="radio" name="segment" value="building"><span>Buildings</span></label>
+                                <label><input type="radio" name="segment" value="track"><span>Railway tracks</span></label>
+                                <label><input type="radio" name="segment" value="station"><span>Station</span></label>
+                                <label><input type="radio" name="segment" value="bridge"><span>Bridge</span></label>
+                                <label><input type="radio" name="segment" value="road"><span>Roads</span></label>
+                            </fieldset>
+                            <p class="result" data-result>Pick a class to count it and measure it.</p>
+                        </div>
+                        <div class="prose">
+                            <p>The model is YOLO26s-seg, which we trained on things that stay put: buildings, complexes, railway stations, railway tracks, water bodies, trees, and electrical poles. It gives the number of objects in each class and the area they cover in pixels.</p>
+                            <p>It takes photos or video, and it can run on edge devices, so the processing can happen on board.</p>
+                        </div>
+                        <dl class="facts">
+                            <div><dt>Model</dt><dd>YOLO26s-seg</dd></div>
+                            <div><dt>Runs on</dt><dd>Edge devices, on board</dd></div>
+                        </dl>
+                    </div>
+                    <div class="output">
+                        <figure class="frame-figure stick">
+                            <div class="frame" id="frame"><img src="assets/images/akshaa-railway.webp" alt="Aerial view of a railway station: tracks, platforms, buildings, roads and trees, each outlined and labelled by the model" width="892" height="427" loading="lazy"></div>
+                            <figcaption>A real frame with the model's own outlines and labels. They were traced to make them selectable, so the counts and areas here are approximate.</figcaption>
+                            <ol class="report needs-js" id="report" aria-label="Objects and pixel area in each class"></ol>
+                        </figure>
+                    </div>
                 </div>
             </article>
 
             <article class="row demo" id="clinical-rag">
                 <div class="source">
                     <h3 class="display" data-live>Clinical RAG</h3>
-                    <p class="lead">A dual-channel RAG pipeline for making sense of structured and unstructured medical data.</p>
+                    <p class="lead">My replication of a 2025 research paper, <span class="nb">CLI-RAG</span>. It searches a patient's records in two passes and writes summaries linked to the evidence.</p>
                     <div class="control" id="retrieve-control">
-                        <p class="code"><span aria-hidden="true">retriever.search("</span><input class="value" type="text" value="chest pain" size="10" maxlength="28" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Search the notes"><span aria-hidden="true">")</span></p>
-                        <p class="result" data-result>3 of 8 notes match.</p>
+                        <p class="code"><span aria-hidden="true">hits = search("</span><input class="value" type="text" value="chest pain" size="10" maxlength="28" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Search the notes"><span aria-hidden="true">")<br>pack = rerank(hits, section=<span class="value" data-section>None</span>)</span></p>
                         <div class="choices" data-queries>
                             <button type="button">chest pain</button><button type="button">blood pressure</button><button type="button">allergy</button><button type="button">breathless</button>
                         </div>
+                        <fieldset class="choices" data-sections><legend>Part of the note to write</legend>
+                            <label><input type="radio" name="section" value="S"><span>Subjective</span></label>
+                            <label><input type="radio" name="section" value="O"><span>Objective</span></label>
+                            <label><input type="radio" name="section" value="A"><span>Assessment</span></label>
+                            <label><input type="radio" name="section" value="P"><span>Plan</span></label>
+                            <label><input type="radio" name="section" value="" checked><span>None</span></label>
+                        </fieldset>
+                        <p class="result" data-result>3 of 8 notes match.</p>
                     </div>
                     <div class="prose">
-                        <p>The project brings records, clinical notes, and conversations into a common evidence format. It combines global context with local, evidence-focused retrieval, using BM25 and FAISS to find relevant information about diseases and symptoms.</p>
-                        <p>The prototype generates evidence-linked summaries and questions through a local language model, with a FastAPI interface for exploring the retrieval trace. It is not a replacement for professional clinical judgment.</p>
+                        <p>In the paper, a global pass asks the same clinical questions across everything from a visit, and a local pass asks each type of note its own. What they find goes into a SOAP note: subjective, objective, assessment, plan.</p>
+                        <p>My version brings records, clinical notes, and conversations into one evidence format. It builds the global picture from the patient's summary, then searches with BM25 and FAISS and reranks the results for each section.</p>
+                        <p>A local language model writes the summary and follow-up questions, linked to their evidence, and a FastAPI interface shows the retrieval trace. It is not a replacement for professional clinical judgment.</p>
                     </div>
                     <dl class="facts">
                         <div><dt>Where</dt><dd>Independent project</dd></div>
+                        <div><dt>Based on</dt><dd><span class="nb">CLI-RAG</span>, by Garapati Keerthana and Manik Gupta</dd></div>
                         <div><dt>Built with</dt><dd>BM25, FAISS, FastAPI</dd></div>
                     </dl>
-                    <p class="links"><a class="link" href="https://github.com/Pg1910/clinical-rag" target="_blank" rel="noopener noreferrer">View Clinical RAG on GitHub</a></p>
+                    <p class="links"><a class="link" href="https://arxiv.org/abs/2507.06715" target="_blank" rel="noopener noreferrer">Read the CLI-RAG paper</a> <a class="link" href="https://github.com/Pg1910/clinical-rag" target="_blank" rel="noopener noreferrer">View Clinical RAG on GitHub</a></p>
                 </div>
                 <div class="output">
-                    <figure>
+                    <figure class="stick">
                         <ol class="notes" id="notes"></ol>
-                        <figcaption>Eight made-up notes about a made-up patient, ranked by BM25 on every keystroke. Each one keeps its evidence ID.</figcaption>
+                        <figcaption>Eight made-up notes about a made-up patient, ranked by BM25 on every keystroke, then reranked with the project's own rules. Each one keeps its evidence ID.</figcaption>
                     </figure>
                 </div>
             </article>
@@ -193,7 +321,7 @@
             <article class="row demo" id="glaucfusion">
                 <div class="source">
                     <h3 class="display" data-live>GlaucFusion</h3>
-                    <p class="lead">A glaucoma detection pipeline combining vision transformers and segmentation.</p>
+                    <p class="lead">A glaucoma detection pipeline that I designed and built myself, from the first blur check to the final call.</p>
                     <div class="control" id="quality-control">
                         <p class="code" aria-hidden="true">scan = blur(scan, <span class="value drag" data-value>0.8</span>)<br>score = laplacian(scan).var() <span class="comment" data-score></span><br>keep = score &gt; 15.0 <span class="comment" data-verdict># True</span></p>
                         <div class="slider">
@@ -203,27 +331,33 @@
                         <p class="result" data-result>Sharp enough to use.</p>
                     </div>
                     <div class="prose">
-                        <p>GlaucFusion brings together a supervised DINO vision transformer and an encoder-only EOMT. The work included a study of CNNs versus transformers, as well as an OpenCV quality gate to help filter unusable fundus images. The check above is that gate, with the same threshold.</p>
-                        <p>Across four public datasets (Drishti-GS, REFUGE, HYGD, and AIROGS-Light), the project reported a peak accuracy of 96.55% on REFUGE.</p>
+                        <p>The whole model pipeline is my work. An OpenCV gate drops unusable fundus images, and the check above is that gate, with the same threshold. The scans that pass go down two branches: fine-tuned DINOv2 vision transformers, and an encoder-only mask transformer (EOMT) that also sees the optic disc and cup. The final step fuses both, and the branch that is more certain counts for more.</p>
+                        <p>I crossed four public datasets to get there (Drishti-GS, REFUGE, HYGD, and AIROGS-Light), and studied CNNs against transformers along the way. The project reported a peak accuracy of 96.55% on REFUGE.</p>
+                        <p>I also drafted the paper, as its first author.</p>
                     </div>
                     <dl class="facts">
                         <div><dt>Where</dt><dd>Research at MANIT Bhopal</dd></div>
-                        <div><dt>Built with</dt><dd>PyTorch, DINO ViT, EOMT, OpenCV</dd></div>
+                        <div><dt>Built with</dt><dd>PyTorch, DINOv2, EOMT, OpenCV</dd></div>
                     </dl>
                     <p class="links"><a class="link" href="https://github.com/Pg1910/glaucoma-detection-ai/blob/main/glaucoma_detection_paper.pdf" target="_blank" rel="noopener noreferrer">Read the paper draft</a> <a class="link" href="https://github.com/Pg1910/glaucoma-detection-ai" target="_blank" rel="noopener noreferrer">View GlaucFusion on GitHub</a></p>
                 </div>
-                <div class="output">
+                <div class="output stack">
                     <figure class="scan" id="scan">
                         <div class="scan-stage"><canvas width="512" height="512" role="img" aria-label="Drawing of the back of an eye, with a bright optic disc and branching vessels"></canvas><p class="stamp" aria-hidden="true">Too blurry</p></div>
                         <figcaption>Not a patient. This retina is drawn by code, then scored for real.</figcaption>
                     </figure>
+                    <figure class="diagram">
+                        <button class="zoom" type="button" data-zoom><img src="assets/images/glaucfusion-pipeline.webp" alt="GlaucFusion pipeline: images pass a blur filter and segmentation, then an EOMT branch and a branch of four DINOv2 classifiers, and a dynamic fusion step makes the final prediction" width="1896" height="798" loading="lazy"></button>
+                        <figcaption>The whole pipeline, from a batch of scans to the final call: glaucoma (GON+) or not (GON−).</figcaption>
+                    </figure>
                 </div>
             </article>
 
-            <article class="row demo" id="terahertz">
+            <article id="terahertz" aria-labelledby="terahertz-title">
+            <div class="row demo">
                 <div class="source">
-                    <h3 class="display" data-live>Terahertz segmentation</h3>
-                    <p class="lead">Segmenting breast-cancer imagery with a custom dilated U-Net.</p>
+                    <h3 class="display" id="terahertz-title" data-live>Terahertz segmentation</h3>
+                    <p class="lead">Segmenting breast-cancer tissue in terahertz images, with a <span class="nb">U-Net</span> I wrote from scratch.</p>
                     <div class="control" id="unet-control">
                         <p class="code" aria-hidden="true">nn.Conv2d(1024, 1024, 3, dilation=<span class="value drag" data-value>2</span>)</p>
                         <div class="slider">
@@ -233,8 +367,8 @@
                         <p class="result" data-result>Nine weights now reach across 5 × 5 cells.</p>
                     </div>
                     <div class="prose">
-                        <p>I worked on the full image-processing path, from raw electromagnetic-field data to RGB images, augmentation, and heat-map evaluation. The model was trained using a combined BCE, Dice, and IoU loss.</p>
-                        <p>Under the same training budget, the custom model outperformed a vanilla U-Net on both Dice and IoU. The work was accepted by Samsung R&amp;D mentors.</p>
+                        <p>I implemented the raw <span class="nb">U-Net</span> myself in PyTorch, layer by layer, then made small changes: a dilated bottleneck, batch normalisation, LeakyReLU, and dropout. It trains on a combined BCE, Dice, and IoU loss.</p>
+                        <p>I also worked on the full image-processing path, from raw electromagnetic-field data to RGB images, augmentation, and heat-map evaluation.</p>
                     </div>
                     <dl class="facts">
                         <div><dt>Where</dt><dd>Samsung PRISM</dd></div>
@@ -251,6 +385,33 @@
                         <figcaption>One channel of the bottleneck, with a made-up tumour. Move the kernel over it.</figcaption>
                     </figure>
                 </div>
+            </div>
+
+            <div class="row demo follows" id="terahertz-result">
+                <div class="source">
+                    <h4 class="display" data-live>What it finds</h4>
+                    <p class="lead">For every pixel, the network gives a probability. The threshold turns that into a mask.</p>
+                    <div class="control" id="mask-control">
+                        <p class="code" aria-hidden="true">mask = unet(scan) &gt; <span class="value drag" data-value>0.50</span></p>
+                        <div class="slider"><input type="range" min="0.05" max="0.95" step="0.05" value="0.5" aria-label="Probability threshold"></div>
+                        <p class="result" data-result>Dice 0.93 on this scan.</p>
+                    </div>
+                    <div class="prose">
+                        <p>This is one of the better scans. Across the test set, Dice averaged 0.82 and IoU 0.75.</p>
+                        <p>Under the same training budget, the custom model outperformed a vanilla <span class="nb">U-Net</span> on both. The work was accepted by Samsung R&amp;D mentors.</p>
+                    </div>
+                </div>
+                <div class="output">
+                    <figure class="stick" id="masks">
+                        <div class="masks">
+                            <div><canvas data-mask role="img" aria-label="The area the U-Net finds at the chosen threshold"></canvas><p>What the <span class="nb">U-Net</span> finds</p></div>
+                            <div><img src="assets/images/terahertz-scan.webp" alt="Terahertz scan of a tissue sample, coloured from blue to pink" width="280" height="186" loading="lazy"><p>Scan</p></div>
+                            <div><canvas data-truth role="img" aria-label="Ground truth: the area that should be found"></canvas><p>Ground truth</p></div>
+                        </div>
+                        <figcaption class="key"><span><i></i>agrees with the ground truth</span> <span><i></i>extra</span> <span><i></i>missed</span></figcaption>
+                    </figure>
+                </div>
+            </div>
             </article>
 
             <div class="row band">
@@ -263,7 +424,7 @@
             <div class="source"><h2 class="display stick" id="experience-title" data-live>Experience</h2></div>
             <div class="output">
                 <ol class="roles">
-                    <li><p class="when">Nov 2026 – present</p><div><h3>Machine Learning Engineer</h3><p class="org">Iris Aerial Innovations Pvt. Ltd., Delhi</p><p>Working full-time on imagery intelligence, including Akshaa's detection, subclassification, change detection, and analysis workflow. I research and analyse approaches to visual data problems, design ML architectures, and build pipelines from scratch. During my internship at Iris, I trained models on datasets spanning more than 500,000 images. This work has involved both large-scale image processing and model development.</p></div></li>
+                    <li><p class="when">Nov 2026 – present</p><div><h3>Machine Learning Engineer</h3><p class="org">Iris Aerial Innovations Pvt. Ltd., Delhi</p><p>Working full-time on imagery intelligence, including Akshaa's detection, subclassification, change detection, infrastructure segmentation, and analysis workflow. I research and analyse approaches to visual data problems, design ML architectures, and build pipelines from scratch. During my internship at Iris, I trained models on datasets spanning more than 500,000 images. This work has involved both large-scale image processing and model development.</p></div></li>
                     <li><p class="when">Jul – Oct 2025</p><div><h3>Associate Agent Ops Engineer, ML</h3><p class="org">AnyTechPros</p><p>Built satellite segmentation and change-detection pipelines and worked on SAR–optical preprocessing and reproducible retraining.</p></div></li>
                     <li><p class="when">Jun – Jul 2025</p><div><h3>ML Research Intern</h3><p class="org">MANIT Bhopal</p><p>Developed GlaucFusion and explored vision transformers, image quality checks, and ophthalmology datasets.</p></div></li>
                     <li><p class="when">Dec 2024 – Mar 2025</p><div><h3>Research Intern, Samsung PRISM</h3><p class="org">IIITDM Kurnool</p><p>Worked on a custom U-Net and an image-processing pipeline for terahertz breast-cancer segmentation.</p></div></li>
@@ -283,10 +444,11 @@
                 </div>
                 <h3 class="tools-title">What I work with</h3>
                 <dl class="tools">
-                    <div><dt>Write</dt><dd class="display" data-live>Python SQL</dd></div>
-                    <div><dt>Train</dt><dd class="display" data-live>PyTorch TensorFlow Hugging&nbsp;Face scikit-learn</dd></div>
-                    <div><dt>Prepare data</dt><dd class="display" data-live>OpenCV NumPy Pandas</dd></div>
-                    <div><dt>Ship</dt><dd class="display" data-live>FastAPI Docker DVC Git Linux</dd></div>
+                    <div><dt>Write</dt><dd class="display" data-live><ul><li>Python</li> <li>C++</li> <li>SQL</li></ul></dd></div>
+                    <div><dt>Train</dt><dd class="display" data-live><ul><li>PyTorch</li> <li>TensorFlow</li> <li>Hugging&nbsp;Face</li> <li>scikit-learn</li></ul></dd></div>
+                    <div><dt>Work with data</dt><dd class="display" data-live><ul><li>NumPy</li> <li>SciPy</li> <li>Pandas</li> <li>OpenCV</li> <li>Matplotlib</li></ul></dd></div>
+                    <div><dt>Ship</dt><dd class="display" data-live><ul><li>FastAPI</li> <li>Docker</li> <li>PyPI</li> <li>DVC</li> <li>Git</li> <li>Linux</li></ul></dd></div>
+                    <div><dt>Host</dt><dd class="display" data-live><ul><li>AWS</li> <li>GCP</li> <li>Vercel</li> <li>Railway</li> <li>Hostinger</li></ul></dd></div>
                 </dl>
             </div>
         </section>
@@ -327,6 +489,7 @@
             <div class="source"><div class="stick"><h2 class="display" id="research-title" data-live>Research notes</h2><p class="lead">A few papers I've read and datasets I've worked with.</p></div></div>
             <div class="output shelves">
                 <div><h3>Papers</h3><ul>
+                    <li><a href="https://arxiv.org/abs/2507.06715" target="_blank" rel="noopener noreferrer">CLI-RAG: A Retrieval-Augmented Framework for Clinically Structured and Context Aware Text Generation with LLMs</a></li>
                     <li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">Attention Is All You Need</a></li>
                     <li><a href="https://arxiv.org/abs/2503.11651" target="_blank" rel="noopener noreferrer">VGGT: Visual Geometry Grounded Transformer</a></li>
                     <li><a href="https://arxiv.org/abs/2502.19514" target="_blank" rel="noopener noreferrer">GONet: A Generalizable Deep Learning Model for Glaucoma Detection</a></li>
@@ -341,7 +504,7 @@
 
         <section class="contact" id="contact" aria-labelledby="contact-title">
             <div class="contact-inner">
-                <figure class="motto"><blockquote class="display" data-live data-break="3">Enjoy the process, nothing stays on results.</blockquote><figcaption>My motto</figcaption></figure>
+                <figure class="motto"><blockquote class="display" data-live>Enjoy the process,<br>nothing stays on results.</blockquote><figcaption>My motto</figcaption></figure>
                 <div>
                     <h2 id="contact-title">Contact me</h2>
                     <p>For professional enquiries, please email me. Include a little context in your message and I'll get back to you as soon as I can.</p>

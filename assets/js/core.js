@@ -60,6 +60,16 @@ const site = (() => {
         observer.observe(element);
     }
 
+    /** Run a function once, when an element is about to scroll in. Keeps heavier demos out of the page's first moments. */
+    function whenNear(element, callback) {
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(entry => entry.isIntersecting)) return;
+            observer.disconnect();
+            callback();
+        }, { rootMargin: '900px 0px' });
+        observer.observe(element);
+    }
+
     /** Animate from 0 to 1. Returns a function that stops it. */
     function tween(ms, step, done) {
         let frame, start;
@@ -125,7 +135,7 @@ const site = (() => {
 
         repaint.push(paint);
         paint();
-        return { set, play, get value() { return Number(input.value); } };
+        return { play, set: next => { stop(); set(next); }, get value() { return Number(input.value); } };
     }
 
     /** Draw the "zoomed in from here" shape between two boxes, both measured inside the same container. */
@@ -149,7 +159,7 @@ const site = (() => {
     }
 
     return {
-        beam, clamp, control, heat, ink, onHeat, random, setMap, tween, whenSeen,
+        beam, clamp, control, heat, ink, onHeat, random, setMap, tween, whenNear, whenSeen,
         get lut() { return lut; },
         /** True when animations are off, by the device's setting or the switch in the header. */
         get still() { return root.dataset.animate !== 'true'; },
