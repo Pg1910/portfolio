@@ -142,7 +142,7 @@
         if (site.still) return;
         STAGES.forEach((_, i) => setTimeout(show, i * 110, i));
         setTimeout(show, STAGES.length * 110 + 80, MIDDLE);
-        setTimeout(() => slider.play(1, 4, 1300), 700);
-        setTimeout(() => { if (Math.round(slider.value) === 4) slider.play(4, 2, 600); }, 2500);
+        setTimeout(() => slider.intro(1, 4, 1300), 700);
+        setTimeout(() => slider.intro(4, 2, 600), 2500);
     }, .35);
 })();

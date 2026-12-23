@@ -122,12 +122,12 @@ site.whenNear(document.getElementById('akshaa-challenges'), () => {
         grip = bearing(event) - slider.value;
         canvas.setPointerCapture(event.pointerId);
     });
-    canvas.addEventListener('pointermove', event => { if (grip !== null) slider.set(((bearing(event) - grip) % 180 + 180) % 180); });
+    canvas.addEventListener('pointermove', event => { if (grip !== null) slider.drag(((bearing(event) - grip) % 180 + 180) % 180); });
     ['pointerup', 'pointercancel'].forEach(name => canvas.addEventListener(name, () => { grip = null; }));
 
     layout();
     new ResizeObserver(layout).observe(canvas);
-    site.whenSeen(canvas, () => slider.play(0, 42, 2200, t => 1 - (1 - t) ** 2.4), .5);
+    site.whenSeen(canvas, () => slider.intro(0, 42, 2200, t => 1 - (1 - t) ** 2.4), .5);
 
     /* Class balance: weight = (1 / count) / mean(1 / count), as the project does it. The counts are made up. */
     const figure = document.getElementById('balance');

@@ -89,10 +89,12 @@ site.whenNear(document.getElementById('frame'), () => {
         if (site.still) say(1); else stopCount = site.tween(520, t => say(1 - (1 - t) ** 3));
     }
 
-    let tour = [];
+    let tour = [], used = false;
     const endTour = () => { tour.forEach(clearTimeout); tour = []; };
+    const use = () => { used = true; endTour(); };
+    panel.addEventListener('click', use);       // picking the class the tour is already showing changes nothing, but it's still a choice
     panel.addEventListener('change', event => {
-        endTour();
+        use();
         result.setAttribute('role', 'status');
         show(event.target.value);
     });
@@ -134,14 +136,14 @@ site.whenNear(document.getElementById('frame'), () => {
         row.style.setProperty('--c', CLASSES[name][2]);
         row.style.setProperty('--s', total / sums[0].area);
         row.innerHTML = `<span class="class">${name}</span><span class="count">${count}</span><i></i><span class="area">${about(total)} px</span>`;
-        row.addEventListener('click', () => { endTour(); choose(stage.dataset.show === name ? 'all' : name); });
+        row.addEventListener('click', () => { use(); choose(stage.dataset.show === name ? 'all' : name); });
     }
 
     show('all');
     site.onMap(() => show(stage.dataset.show));
     // On the first look, go through three classes and come back to the full picture.
     site.whenSeen(stage, () => {
-        if (site.still) return;
+        if (site.still || used) return;
         ['tree', 'track', 'building', 'all'].forEach((name, i) => tour.push(setTimeout(choose, 900 + i * 1500, name)));
     }, .6);
 });

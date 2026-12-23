@@ -171,12 +171,12 @@
     }
 
     slider = site.control(panel, { format: value => value.toFixed(1), change });
-    addEventListener('resize', () => slider.set(slider.value));
+    addEventListener('resize', () => slider.refresh());
 
     // Start just before the section scrolls in. Each score fills in its own dot.
     let visible = false;
     function focus() {
-        if (visible && scores.length === STEPS) slider.play(4, .8, 2400, t => 1 - (1 - t) ** 1.8);
+        if (visible && scores.length === STEPS) slider.intro(4, .8, 2400, t => 1 - (1 - t) ** 1.8);
     }
     const near = new IntersectionObserver(entries => {
         if (!entries.some(entry => entry.isIntersecting)) return;
@@ -187,7 +187,7 @@
         worker.onmessage = ({ data }) => {
             scores.push(data);
             paintDots();
-            slider.set(slider.value);
+            slider.refresh();
             if (scores.length < STEPS) return;
             URL.revokeObjectURL(source);
             focus();
