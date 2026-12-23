@@ -61,7 +61,7 @@
         [1, .55, .3].forEach((t, i) => keys[i].style.setProperty('--c', site.heat(t)));
         if (!truth) return;
         paint(truthView, i => truth[i] > 127 ? 1 : .06);
-        slider.set(slider.value);
+        slider.refresh();
     };
     site.onMap(redraw);
     redraw();
@@ -70,6 +70,6 @@
         truth = await read(TRUTH);
         probability = (await read(PREDICTION)).map(value => Math.round(value / 6));
         redraw();
-        site.whenSeen(figure, () => slider.play(.95, .5, 2200, t => 1 - (1 - t) ** 2), .5);
+        site.whenSeen(figure, () => slider.intro(.95, .5, 2200, t => 1 - (1 - t) ** 2), .5);
     })();
 })();

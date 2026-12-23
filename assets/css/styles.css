@@ -398,7 +398,7 @@ code { padding: 1px 5px; background: var(--cell); color: var(--ink); font: 500 .
     .demo .source > *, .demo .source > .stick > * { margin-inline: var(--gutter); }
     .demo .display { margin-top: 52px; }
     .demo .output, .demo .stack > :first-child { order: 1; margin-top: 32px; }
-    .demo .control { order: 2; max-width: none; margin: 0; padding: 16px var(--gutter) 24px calc(var(--gutter) - 6px); }
+    .demo .source .control { order: 2; max-width: none; margin: 0; padding: 16px var(--gutter) 24px calc(var(--gutter) - 6px); }
     .demo .prose, .demo .facts, .demo .links, .demo .hard, .demo .stack > * { order: 3; }
     .demo .source > :last-child:not(.control) { margin-bottom: 56px; }
     .demo .output, .demo .stack > :first-child { padding: 28px var(--gutter); background: var(--pane); }

@@ -69,9 +69,10 @@
                 image.loading = 'eager';
             });
             slider.set(0);
+            // Watch for the second moment only now. A jump straight here sets off both at once, in either order.
+            site.whenSeen(gallery, () => slider.intro(0, FULL, 2300), .25);
         }, { rootMargin: '500px 0px' });
         near.observe(gallery);
-        site.whenSeen(gallery, () => slider.play(0, FULL, 2300), .25);
     }
 
     /* Viewer */

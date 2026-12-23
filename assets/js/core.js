@@ -89,6 +89,8 @@ const site = (() => {
         const value = element.querySelector('[data-value]');
         const [min, max, step] = [input.min, input.max, input.step].map(Number);
         let stop = () => {};
+        let touched = false;
+        let target = null;      // where a running sweep will end
 
         function paint() {
             const now = Number(input.value);
@@ -102,19 +104,31 @@ const site = (() => {
             input.value = next;
             paint();
         }
+        function halt() {
+            stop();
+            target = null;
+        }
         /** Sweep the value once so the visitor sees what it does. Any touch from them takes over. */
         function play(from, to, ms, ease = t => t) {
-            stop();
+            halt();
             if (root.dataset.animate !== 'true') return set(to);
-            stop = tween(ms, t => set(from + (to - from) * ease(t)));
+            target = to;
+            stop = tween(ms, t => {
+                set(from + (to - from) * ease(t));
+                if (t === 1) target = null;
+            });
+        }
+        function touch() {
+            touched = true;
+            halt();
         }
 
-        input.addEventListener('pointerdown', () => stop());
-        input.addEventListener('keydown', () => stop());
-        input.addEventListener('input', () => { stop(); paint(); });
+        input.addEventListener('pointerdown', touch);
+        input.addEventListener('keydown', touch);
+        input.addEventListener('input', () => { touch(); paint(); });
 
         value.addEventListener('pointerdown', event => {
-            stop();
+            touch();
             event.preventDefault();
             value.setPointerCapture(event.pointerId);
             const startX = event.clientX;
@@ -135,7 +149,16 @@ const site = (() => {
 
         repaint.push(paint);
         paint();
-        return { play, set: next => { stop(); set(next); }, get value() { return Number(input.value); } };
+        return {
+            play,
+            /** A sweep on first sight. It's skipped if the visitor has already set a value of their own. */
+            intro: (...sweep) => { if (!touched) play(...sweep); },
+            set: next => { halt(); set(next); },
+            /** Set by the visitor, by dragging the figure instead of the slider. */
+            drag: next => { touch(); set(next); },
+            refresh: paint,
+            get value() { return target ?? Number(input.value); }
+        };
     }
 
     /** Draw the "zoomed in from here" shape between two boxes, both measured inside the same container. */

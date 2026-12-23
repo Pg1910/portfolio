@@ -98,7 +98,7 @@
     site.onMap(paint);
     const threshold = site.control(panel, { format: value => value.toFixed(2), change });
     const ease = t => 1 - (1 - t) ** 2.2;
-    site.whenSeen(stage, () => threshold.play(1, .5, 2000, ease), .45);
+    site.whenSeen(stage, () => threshold.intro(1, .5, 2000, ease), .45);
 
     panel.addEventListener('change', event => {
         if (event.target.name !== 'scene') return;

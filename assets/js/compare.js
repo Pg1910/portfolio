@@ -51,11 +51,11 @@
     // Drag the edge on the picture itself.
     const follow = event => {
         const box = stage.getBoundingClientRect();
-        slider.set(site.clamp((event.clientX - box.left) / box.width, 0, 1));
+        slider.drag(site.clamp((event.clientX - box.left) / box.width, 0, 1));
     };
     stage.addEventListener('pointerdown', event => { stage.setPointerCapture(event.pointerId); follow(event); });
     stage.addEventListener('pointermove', event => { if (stage.hasPointerCapture(event.pointerId)) follow(event); });
 
     if (!site.still) slider.set(0);
-    site.whenSeen(stage, () => slider.play(0, 1, 3400, t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2), .6);
+    site.whenSeen(stage, () => slider.intro(0, 1, 3400, t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2), .6);
 })();
